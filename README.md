@@ -1,260 +1,335 @@
-# DataInsights
+# DataInsights · CTI Provedor
 
-> Transforme Dados em Decisões
+![SENAI](https://img.shields.io/badge/SENAI-An%C3%A1lise%20e%20Desenvolvimento%20de%20Sistemas-blue?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-yellow?style=for-the-badge)
 
-Plataforma web moderna para análise de dados de clientes. O **DataInsights** automatiza o processamento de planilhas Excel e gera dashboards interativos com insights estratégicos em segundos.
+**Projeto Integrador** do curso de **Análise e Desenvolvimento de Sistemas (ADS)** do **SENAI**, feito sobre a situação de aprendizagem da empresa **CTI Provedor**.
 
-## 📋 Sobre o Projeto
+Aplicação web B2B pra validar e analisar a planilha de clientes da CTI. A pessoa envia o arquivo, vê todas as inconsistências antes de qualquer gravação e só consegue importar uma planilha 100% consistente. Depois acompanha a carteira no dashboard, mantém os cadastros (clientes, contratos, consultores, serviços e insights) e vê as estatísticas calculadas pelo serviço Python.
 
-Projeto Integrador desenvolvido para a disciplina de Framework Front-End (SENAI). O sistema resolve a dificuldade de analisar planilhas complexas, oferecendo upload automático, padronização de dados e visualizações interativas para apoiar a tomada de decisão.
+| Serviço | Endereço |
+|---|---|
+| Aplicação (front-end, Vercel) | https://datainsightssenai.vercel.app |
+| API (back-end, Azure App Service) | https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net/api/publico/estatisticas |
+| Serviço de dados (Python) | URL_PYTHON_PENDENTE/saude |
 
-## ✨ Funcionalidades
+> A API não tem rota de health check: `GET /api/publico/estatisticas` é a única rota pública de leitura e serve pra conferir se ela está no ar.
 
-- **Upload Simples** — envie planilhas `.xlsx`, `.xls` ou `.csv` (até 50 MB)
-- **Tratamento de Dados** — padronização e limpeza automática no navegador (pode ser desligada em Configurações)
-- **Validação** — campos obrigatórios vazios, códigos duplicados e níveis inválidos são apontados linha a linha, no front e de novo no back-end
-- **Tudo ou nada** — só uma planilha 100% consistente entra no sistema; com qualquer inconsistência, nada é gravado
-- **Dataset em CSV** — cada planilha importada pode ser baixada limpa e padronizada, pronta para a etapa de Ciência de Dados
-- **Histórico de Planilhas** — cada envio fica guardado no servidor, com erros, recusas e relatório do dataset
-- **Dashboard da Carteira** — KPIs e gráficos calculados sobre todos os clientes do banco
-- **Cadastros** — clientes (com contratos, insights e atividade), consultores e serviços
-- **Insights Automáticos** — oportunidades e alertas por cliente, gerados a cada importação
-- **Usuários e Papéis** — administrador, analista e leitor; consultores com acesso de consulta
-- **Conta** — perfil, preferências, troca de senha, recuperação de senha por e-mail e resumo semanal
-- **Telemetria** — registro de logins, importações, exclusões e trocas de senha
+---
 
-## 🗺️ Fluxo de Telas
+## Pastas do repositório
 
-1. **Apresentação** — landing page, termos de uso e política de privacidade
-2. **Acesso** — login (equipe ou consultor), cadastro, recuperação e redefinição de senha
-3. **Análise** — dashboard, upload, relatório de validação, planilhas enviadas e relatório do dataset
-4. **Cadastros** — clientes e detalhe do cliente, consultores, serviços e insights
-5. **Administração** — usuários, telemetria e configurações
+```
+DataInsights/
+├── FrontEnd/                 # aplicação Vue 3 (Vite), publicada na Vercel
+├── BackEnd/                  # API Spring Boot (Maven), publicada no Azure App Service
+├── analytics-python/         # serviço de ETL e estatística (FastAPI)
+├── docs/                     # planilhas de teste (.xlsx)
+└── .github/workflows/        # build e deploy do back-end no Azure (GitHub Actions)
+```
 
-## 👥 Papéis
+| Pasta | Papel |
+|---|---|
+| `FrontEnd/` | Lê e valida a planilha no navegador, mostra o relatório de validação, envia a planilha consistente e exibe dashboards, cadastros e gestão de contas. Não acessa o banco |
+| `BackEnd/` | Autentica (JWT), autoriza por papel, valida a planilha de novo, grava clientes, contratos, consultores, serviços, insights, histórico e telemetria, e chama o Python depois de cada importação |
+| `analytics-python/` | Recebe do back-end as linhas importadas, limpa, calcula as estatísticas e as frases de análise e grava o resultado (`estatistica_lote`) e a etapa do ETL (`importacoes.status_etl`) |
+
+## Funcionalidades
+
+**Conta e acesso**
+
+- Login de usuário da equipe e de consultor, com token JWT (1 hora, ou 7 dias com "Manter conectado") e renovação automática
+- Cadastro público (pode ser fechado por `CADASTRO_ABERTO`); a primeira conta vira administradora
+- Recuperação de senha por link de uso único (30 minutos), troca de senha e edição do perfil
+- Papéis: `ADMIN`, `ANALISTA`, `LEITOR` e `CONSULTOR`
+
+**Planilha**
+
+- Leitura de `.xlsx`, `.xls` ou `.csv` de até 50 MB no navegador (primeira aba)
+- Padronização automática (pode ser desligada em Configurações) e validação linha a linha
+- Envio **tudo ou nada**: com qualquer inconsistência, no front ou no back, nada é gravado
+- Histórico das planilhas enviadas, relatório do dataset e download do dataset limpo em CSV
+
+**Dashboards**
+
+- Dashboard da carteira (calculado pelo Java sobre todos os clientes do banco)
+- Análise da planilha (estatísticas e frases calculadas pelo Python)
+
+**Cadastros e administração**
+
+- Clientes (com contratos, insights e atividade), consultores, serviços e insights automáticos
+- Gestão de usuários e telemetria (administrador), resumo semanal por e-mail
 
 | Papel | Pode |
-|-------|------|
-| Administrador | tudo, inclusive gerenciar usuários e ver a telemetria |
-| Analista | enviar planilhas e manter clientes, contratos, serviços, consultores e insights |
-| Leitor | consultar dashboard, clientes e relatórios |
-| Consultor | consultar (entra pela opção "Consultor" no login) |
+|---|---|
+| `ADMIN` | Tudo, inclusive gerenciar usuários e alterar ou apagar telemetria |
+| `ANALISTA` | Enviar planilhas e manter clientes, contratos, serviços, consultores e insights |
+| `LEITOR` | Consultar (rotas `GET`) |
+| `CONSULTOR` | Consultar; entra pela opção "Consultor" no login |
 
-A primeira conta cadastrada vira administradora. As seguintes começam como leitoras
-(configurável) e são promovidas na tela de Usuários.
+## Tecnologias
 
-## 🛠️ Tecnologias
+| Camada | Tecnologias |
+|---|---|
+| Front-end | Vue 3, Vite, Pinia, Vue Router, Axios, SheetJS (`xlsx`), Chart.js, Tailwind CSS 4 |
+| Back-end | Spring Boot 4.1.1 (Web, Security, Data JPA, Validation, Mail), JJWT 0.12.6, driver PostgreSQL |
+| Ciência de dados | Python, FastAPI, Uvicorn, pandas, SciPy, SQLAlchemy, psycopg |
+| Banco de dados | Azure Database for PostgreSQL (SSL obrigatório) |
+| Hospedagem | Vercel (front-end), Azure App Service (back-end); Python ainda sem deploy |
 
-**Front-end**
+## Arquitetura
 
-- [Vue.js 3](https://vuejs.org/) — framework front-end
-- [Vite](https://vitejs.dev/) — build tool e servidor de desenvolvimento (telas carregadas sob demanda)
-- [Vue Router](https://router.vuejs.org/) — navegação e controle de acesso por papel
-- [Pinia](https://pinia.vuejs.org/) — estado global: sessão (`authStore`), upload (`uploadStore`), histórico (`planilhasStore`) e avisos (`uiStore`)
-- [Axios](https://axios-http.com/) — chamadas à API, com renovação automática da sessão
-- [SheetJS / xlsx](https://sheetjs.com/) — leitura de Excel e CSV no navegador
-- [Tailwind CSS](https://tailwindcss.com/) — estilização com classes utilitárias
-- [ESLint](https://eslint.org/) e [Vitest](https://vitest.dev/) — qualidade e testes
+```mermaid
+flowchart LR
+    usuario(("Usuário"))
 
-**Back-end**
+    subgraph front["FrontEnd - Vue 3 na Vercel"]
+        views["Telas<br/>views/"]
+        stores["Stores Pinia<br/>stores/"]
+        axios["Axios<br/>services/api.js"]
+    end
 
-- [Spring Boot 4](https://spring.io/projects/spring-boot) — API REST em Java
-- Spring Security + JWT — autenticação e permissões por papel
-- Spring Data JPA + PostgreSQL (Azure) — persistência
-- Spring Mail — recuperação de senha e resumo semanal
+    subgraph back["BackEnd - Spring Boot no Azure"]
+        controllers["Controllers<br/>controller/"]
+        services["Services<br/>service/"]
+        repos["Repositories JPA<br/>repository/"]
+        etl["PythonEtlService"]
+    end
 
-> **Nota sobre o `xlsx`:** instalado a partir do CDN oficial da SheetJS
-> (`https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz`) e não do npm. A versão
-> publicada no npm está parada na 0.18.5 e tem duas vulnerabilidades conhecidas
-> (prototype pollution e ReDoS) sem correção disponível por lá.
+    subgraph py["analytics-python - FastAPI"]
+        api_py["api.py<br/>POST /etl"]
+        pipeline["main.py, limpeza.py,<br/>analise.py, insights.py"]
+        banco_py["banco.py"]
+    end
 
-## 📊 Tratamento dos Dados
+    db[("PostgreSQL<br/>Azure")]
 
-A padronização segue a aba `dicionario_dados` da planilha modelo e acontece em
-`src/stores/uploadStore.js`, na action `tratarLinha()`:
-
-| Campo | Tratamento |
-|-------|------------|
-| `codigo_cliente` | trim; validação de duplicidade |
-| `nome_cliente` | trim; capitalização |
-| `consultor` | trim; capitalização (`ANA SOUZA` → `Ana Souza`) |
-| `segmento` | unificação de variações (`IND.`, `Industria`, `INDUSTRIA` → `Indústria`) |
-| `nivel_cliente` | uppercase; somente A, B ou C |
-| `faturamento_anual` | conversão para número; precisa ser maior que zero |
-| `servicos_contratados` | separação por `;` com remoção de espaços |
-| `data_contratacao` | conversão para data válida |
-| `cidade` | trim; capitalização |
-| `uf` | uppercase; validação de 2 caracteres |
-
-## 🛡️ Validação no Back-end
-
-O front valida para ajudar quem envia a planilha; o back-end valida de novo para proteger a API
-(alguém pode chamar a rota direto pelo Thunder Client ou pelo Postman). A regra combinada com a
-professora é **tudo ou nada**: o sistema aponta todas as inconsistências, mas só importa uma planilha
-100% consistente.
-
-| Arquivo | Responsabilidade |
-|---------|------------------|
-| `dto/ClienteImportacaoDTO.java` | regras de uma linha com Jakarta Validation (`@NotBlank`, `@NotNull`, `@Positive`, `@Pattern`, `@Size`, `@Email`, `@PastOrPresent`), com mensagens em português |
-| `service/ClienteValidacaoService.java` | padroniza (espaços, `IND.` → `Indústria`, `sp` → `SP`, `ANA SOUZA` → `Ana Souza`), valida cada linha, procura código e e-mail repetidos no lote e e-mail de outro cliente no banco; junta **todas** as inconsistências |
-| `exception/GlobalExceptionHandler.java` | transforma os erros em JSON simples; erros inesperados viram uma mensagem curta e o detalhe fica só no log |
-
-A padronização acontece **antes** das anotações do DTO, por isso as rotas de planilha não usam `@Valid`
-na lista: o `ClienteValidacaoService` chama o `Validator` item por item depois de padronizar.
-
-**Rotas**
-
-| Rota | O que faz |
-|------|-----------|
-| `POST /api/clientes/validar` | valida e padroniza uma lista de clientes **sem gravar** e devolve a lista preparada |
-| `POST /api/importacoes` | valida a planilha inteira; se estiver consistente, grava os clientes e o histórico |
-| `GET /api/importacoes/{id}/csv` | baixa o dataset limpo de uma planilha importada (UTF-8, separado por vírgula) |
-
-**Teste no Thunder Client** (com `Authorization: Bearer <token>` de um administrador ou analista):
-
-```http
-POST http://localhost:8080/api/clientes/validar
-Content-Type: application/json
-
-[{ "codigoCliente": "CTI001", "nomeCliente": "Metalúrgica Horizonte", "email": "contato@mh.com.br",
-   "consultor": "ANA SOUZA", "segmento": "IND.", "nivelCliente": "a", "faturamentoAnual": 1850000,
-   "servicosContratados": ["Internet Dedicada", "Firewall"], "dataContratacao": "2025-01-15",
-   "cidade": "Campinas", "uf": "sp" }]
+    usuario --> views
+    views --> stores
+    views --> axios
+    stores --> axios
+    axios -->|"HTTPS + JWT"| controllers
+    controllers --> services
+    services --> repos
+    repos -->|"clientes, contratos,<br/>importacoes, usuarios..."| db
+    services -->|"depois do commit"| etl
+    etl -->|"POST /etl + X-ETL-Key"| api_py
+    api_py --> pipeline
+    pipeline --> banco_py
+    banco_py -->|"estatistica_lote e<br/>importacoes.status_etl"| db
 ```
 
-Resposta `200` com `"segmento": "Indústria"`, `"consultor": "Ana Souza"`, `"nivelCliente": "A"` e `"uf": "SP"`.
-Com dados inválidos, a resposta é `400` e lista todas as inconsistências:
+Fluxo da planilha:
 
-```json
-{
-  "status": 400,
-  "mensagem": "A planilha tem 2 inconsistência(s). Nada foi importado: corrija todas e envie novamente.",
-  "inconsistencias": [
-    { "linha": 2, "codigoCliente": "CTI002", "campo": "nivel_cliente", "erro": "O nível deve ser A, B ou C" },
-    { "linha": 3, "codigoCliente": "CTI002", "campo": "codigo_cliente", "erro": "O código CTI002 já aparece na linha 2" }
-  ]
-}
+1. O front lê o arquivo, padroniza e valida cada linha (`stores/uploadStore.js`).
+2. Sem nenhum erro, envia a planilha inteira pra `POST /api/importacoes`.
+3. O back padroniza e valida de novo (`ClienteValidacaoService`); se achar qualquer inconsistência, responde `400` e não grava nada.
+4. Se estiver consistente, grava os clientes e contratos, o histórico da planilha, os insights automáticos e a telemetria.
+5. Depois do commit, `PythonEtlService` envia as linhas ao Python (se `ETL_ATIVO=true`), que grava as estatísticas. A tela **Análise (Python)** lê esse resultado.
+
+## Banco de dados
+
+As tabelas são criadas e atualizadas pelo Hibernate (`spring.jpa.hibernate.ddl-auto=update`). Não há `schema.sql` nem migrações.
+
+```mermaid
+erDiagram
+    CONSULTORES ||--o{ CLIENTES : "atende"
+    CLIENTES ||--o{ CONTRATOS : "possui"
+    SERVICOS ||--o{ CONTRATOS : "compõe"
+    CLIENTES ||--o{ INSIGHTS : "recebe"
+    CONTRATOS ||--o{ INSIGHTS : "pode citar"
+    CLIENTES ||--o{ TELEMETRIAS : "atividade"
+    USUARIOS ||--o{ REDEFINICOES_SENHA : "pede"
+    IMPORTACOES ||--o| ESTATISTICA_LOTE : "lote_id"
+
+    CLIENTES {
+        bigint id PK
+        varchar codigo UK
+        varchar nome
+        varchar email
+        varchar segmento
+        varchar nivel
+        numeric faturamento_anual
+        date data_contratacao
+        varchar cidade
+        varchar uf
+        bigint consultor_id FK
+    }
+    CONSULTORES {
+        bigint id PK
+        varchar nome
+        varchar matricula
+        varchar email UK
+        varchar senha
+    }
+    SERVICOS {
+        bigint id PK
+        varchar nome
+        varchar categoria
+    }
+    CONTRATOS {
+        bigint id PK
+        date data_inicio
+        date data_fim
+        numeric valor
+        boolean ativo
+        bigint cliente_id FK
+        bigint servico_id FK
+    }
+    INSIGHTS {
+        bigint id PK
+        varchar tipo
+        varchar descricao
+        bigint cliente_id FK
+        bigint contrato_id FK
+    }
+    TELEMETRIAS {
+        bigint id PK
+        varchar evento
+        timestamp data_hora
+        varchar mensagem
+        bigint cliente_id FK
+    }
+    IMPORTACOES {
+        bigint id PK
+        varchar nome_arquivo
+        bigint autor_id
+        varchar autor_nome
+        timestamp enviada_em
+        int total_linhas
+        int criados
+        int atualizados
+        varchar status
+        varchar status_etl
+        varchar mensagem_etl
+        text clientes_json
+    }
+    ESTATISTICA_LOTE {
+        bigint id PK
+        bigint lote_id UK
+        timestamp gerado_em
+        text resultado
+    }
+    USUARIOS {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar senha_hash
+        varchar papel
+        varchar empresa
+        varchar cargo
+        timestamp criado_em
+    }
+    REDEFINICOES_SENHA {
+        bigint id PK
+        bigint usuario_id FK
+        varchar token_hash UK
+        timestamp expira_em
+        timestamp usado_em
+    }
 ```
 
-Sem o campo `linha` no JSON, o back-end conta como planilha: o primeiro cliente é a linha 2 (a linha 1 é o cabeçalho).
+| Quem grava | Tabelas |
+|---|---|
+| Back-end (Java) | `usuarios`, `redefinicoes_senha`, `clientes`, `consultores`, `servicos`, `contratos`, `insights`, `telemetrias`, `importacoes` |
+| Python | `estatistica_lote` (insere) e as colunas `status_etl` e `mensagem_etl` de `importacoes` (atualiza) |
 
-## 🐍 Ciência de Dados com Python (`analytics-python/`)
+`estatistica_lote.lote_id` guarda o `id` da importação, mas não é uma FK declarada. O diagrama omite algumas colunas (preferências do usuário e os JSON de erros da importação); a lista completa está nas classes de `BackEnd/src/main/java/com/cti/provedor/model/`.
 
-Depois que a planilha é importada, o backend envia as linhas válidas ao serviço Python, que limpa,
-calcula e grava o resultado no mesmo PostgreSQL da Azure. A tela **Análise (Python)** mostra os gráficos.
+## Como rodar localmente
 
-```
-Planilha → Pinia valida → Spring revalida e grava → PythonEtlService faz POST /etl
-→ Python (pandas) limpa, calcula e gera as frases → grava estatistica_lote → /app/analise desenha os gráficos
-```
+**Pré-requisitos:** Node.js, Java 21 (o CI usa 21; o `pom.xml` compila com `java.version` 17), Python 3, e acesso ao PostgreSQL do Azure (senha do banco e seu IP liberado no firewall). O Maven não precisa ser instalado: use o `mvnw` da pasta `BackEnd/`.
 
-| Arquivo | Responsabilidade |
-|---------|------------------|
-| `api.py` | API FastAPI: `GET /saude`, `POST /etl` (grava no banco) e `POST /testar` (calcula sem gravar) |
-| `main.py` | `processar_lote`: reserva o lote, trata, calcula e grava; em caso de falha marca `ERRO` |
-| `limpeza.py` | padroniza textos, segmentos e serviços (`"A;B"` vira lista) e converte números e datas |
-| `analise.py` | média, mediana, desvio padrão, quartis, agrupamentos, correlação (scipy) |
-| `insights.py` | transforma os números em frases |
-| `banco.py` / `config.py` | conexão com o Azure (lê o `.env`) e gravação do resultado |
-| `BackEnd/.../service/PythonEtlService.java` | depois do commit da importação, envia as linhas ao Python |
-
-**Adaptação ao projeto:** os clientes e contratos já são gravados pelo backend na importação, então o
-Python grava só o que é dele: o JSON das análises (`estatistica_lote`) e a etapa do ETL
-(`importacoes.status_etl`: `AGUARDANDO_ETL` → `PROCESSANDO` → `PROCESSADO` ou `ERRO`).
-
-**Rodar** (três terminais; ligue o Python antes de enviar a planilha):
+Ordem: **banco e Python → back-end → front-end**. O banco já existe no Azure; as tabelas são criadas pelo back-end na primeira subida.
 
 ```bash
-# 1) Python
+# 1. Python (porta 8000)
 cd analytics-python
 python -m venv .venv
-.venv\Scripts\Activate.ps1          # Linux/Mac: source .venv/bin/activate
+.venv\Scripts\activate             # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env               # preencha DB_PASSWORD
-python testar_conexao.py             # deve mostrar "Conectou!"
-uvicorn api:app --port 8000          # http://localhost:8000/docs
+copy .env.example .env              # Linux/macOS: cp .env.example .env  (preencha DB_PASSWORD)
+python testar_conexao.py            # deve mostrar "Conectou!"
+uvicorn api:app --port 8000
 
-# 2) Back-end:  DB_PASSWORD=... ./mvnw spring-boot:run
-# 3) Front-end: npm run dev
-```
+# 2. Back-end (porta 8080)
+cd BackEnd
+DB_PASSWORD=sua-senha ./mvnw spring-boot:run
+# PowerShell: $env:DB_PASSWORD="sua-senha"; .\mvnw.cmd spring-boot:run
+# Sem banco real (H2 em memória, dados somem ao parar): ./mvnw spring-boot:test-run
 
-**Testar:** em `http://localhost:8000/docs`, `POST /testar` com `amostras/clientes.json` deve devolver
-2 clientes, média e mediana 1135000, desvio padrão 1011162.7. Pelo Spring: `GET /api/estatisticas?loteId=<id>`
-devolve `{ lote, geradoEm, estatisticas }`; `POST /api/importacoes/<id>/etl` envia a planilha de novo ao Python.
-No banco: `SELECT status_etl, mensagem_etl FROM importacoes ORDER BY id DESC;` e
-`SELECT resultado::json -> 'resumo' ->> 'media' FROM estatistica_lote WHERE lote_id = <id>;`.
-Com o Python desligado, a importação fica com `ERRO` "Não foi possível falar com o serviço Python".
-
-## 🎨 Identidade Visual
-
-Paleta baseada na marca CTI, seguindo a regra 60-30-10:
-
-| Proporção | Uso | Cor |
-|-----------|-----|-----|
-| 60% | Fundo dominante | `#F8F9FA` (cinza claro) |
-| 30% | Textos e menus | Azul-marinho |
-| 10% | Destaque e botões | Azul (símbolo da marca) |
-
-## 🚀 Como Executar
-
-### Back-end (`BackEnd/`)
-
-```bash
-cd DataInsights/BackEnd
-
-# Com o PostgreSQL da Azure (precisa da senha do banco)
-DB_PASSWORD=... ./mvnw spring-boot:run
-
-# Ou, para desenvolver sem tocar no banco real: H2 em memória (os dados somem ao parar)
-./mvnw spring-boot:test-run
-
-# Testes de integração (também usam H2)
-./mvnw test
-```
-
-A API sobe em `http://localhost:8080`. Variáveis de ambiente:
-
-| Variável | Para quê | Padrão |
-|----------|----------|--------|
-| `DB_PASSWORD` | senha do PostgreSQL | — |
-| `JWT_SECRET` | chave dos tokens (**troque em produção**) | valor de exemplo |
-| `ETL_URL` | endereço do serviço Python | `http://localhost:8000/etl` |
-| `ETL_KEY` | chave enviada no cabeçalho `X-ETL-Key` (igual ao `ETL_API_KEY` do Python) | vazia |
-| `FRONTEND_URL` | endereço usado nos links enviados por e-mail | `http://localhost:5173` |
-| `CADASTRO_ABERTO` | permite o cadastro público na tela "Criar acesso" | `true` |
-| `CADASTRO_PAPEL_PADRAO` | papel das contas criadas pelo cadastro público | `LEITOR` |
-| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | servidor de e-mail; sem ele, os e-mails vão para o log | — |
-| `MAIL_FROM` | remetente dos e-mails | `nao-responda@datainsights.local` |
-
-### Front-end (`FrontEnd/`)
-
-```bash
-cd DataInsights/FrontEnd
+# 3. Front-end (porta 5173)
+cd FrontEnd
 npm install
-npm run dev     # http://localhost:5173
-npm run lint    # ESLint
-npm test        # Vitest
-npm run build   # versão de produção em dist/
+npm run dev
 ```
 
-Copie `.env.example` para `.env` para apontar outra API (`VITE_API_BASE_URL`) ou
-mostrar o link de contato no rodapé (`VITE_CONTATO_EMAIL`).
+Acesse http://localhost:5173. Sem `VITE_API_BASE_URL`, o front usa `http://localhost:8080`. Se o Python estiver desligado e `ETL_ATIVO` for `true` (padrão), a importação funciona, mas a planilha fica com etapa `ERRO` na tela Análise.
 
-> Todos os comandos `npm` deste projeto rodam dentro de `FrontEnd/`. Não existe
-> `package.json` na raiz do repositório.
+### Variáveis de ambiente
 
-## 🧭 Arquitetura
+| Serviço | Variável | Pra quê | Padrão |
+|---|---|---|---|
+| `FrontEnd` | `VITE_API_BASE_URL` | Endereço da API (lido no build) | `http://localhost:8080` |
+| `FrontEnd` | `VITE_CONTATO_EMAIL` | E-mail do link "Contato" no rodapé | vazio (link oculto) |
+| `BackEnd` | `DB_PASSWORD` | Senha do PostgreSQL (URL e usuário estão no `application.properties`) | obrigatória |
+| `BackEnd` | `JWT_SECRET` | Chave que assina os tokens | valor de exemplo (troque em produção) |
+| `BackEnd` | `JWT_EXPIRATION_LONGA_MS` | Duração do token com "Manter conectado" | `604800000` (7 dias) |
+| `BackEnd` | `FRONTEND_URL` | Endereço usado nos links enviados por e-mail | `http://localhost:5173` |
+| `BackEnd` | `CADASTRO_ABERTO` | Libera o cadastro público | `true` |
+| `BackEnd` | `CADASTRO_PAPEL_PADRAO` | Papel das contas do cadastro público | `LEITOR` |
+| `BackEnd` | `MAIL_FROM` | Remetente dos e-mails | `nao-responda@datainsights.local` |
+| `BackEnd` | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Servidor de e-mail; sem ele, os e-mails vão pro log | vazio |
+| `BackEnd` | `ETL_URL` | Endereço do `POST /etl` do Python | `http://localhost:8000/etl` |
+| `BackEnd` | `ETL_KEY` | Chave enviada no cabeçalho `X-ETL-Key` | vazio |
+| `BackEnd` | `ETL_ATIVO` | Liga o envio ao Python (`false` em produção hoje) | `true` |
+| `analytics-python` | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE` | Conexão com o mesmo PostgreSQL do back-end | ver `.env.example` |
+| `analytics-python` | `ETL_API_KEY` | Chave exigida em `POST /etl` | vazio (sem chave) |
 
-O front-end **não acessa o banco diretamente**: valida a planilha no navegador e, se não houver
-nenhum erro, envia todas as linhas para `POST /api/importacoes`. O Spring Boot padroniza e valida
-o lote de novo; se estiver consistente, importa os clientes, guarda o histórico da planilha, gera
-os insights automáticos e registra a telemetria. Se não estiver, devolve as inconsistências e não
-grava nada (a recusa fica registrada na telemetria).
-Dashboard, clientes e relatórios são lidos da API, com o token JWT de quem está logado.
+`ETL_KEY` (back-end) e `ETL_API_KEY` (Python) precisam ter o mesmo valor. Só o Python tem `.env.example`; o back-end lê variáveis de ambiente do sistema.
 
-## 👤 Autor
+## API
 
-- Projeto acadêmico - SENAI
+Resumo das rotas. A tabela completa, com o acesso de cada método e os códigos HTTP, está no [README do back-end](BackEnd/README.md#endpoints).
+
+| Grupo | Rotas | Acesso |
+|---|---|---|
+| Login e conta | `POST /api/usuarios/login`, `POST /api/consultores/login`, `POST /api/auth/cadastro`, `POST /api/auth/esqueci-senha`, `POST /api/auth/redefinir-senha` | Público |
+| Números públicos | `GET /api/publico/estatisticas` | Público |
+| Sessão e perfil | `POST /api/auth/renovar`, `GET`/`PUT /api/me`, `PUT /api/me/senha` | Logado |
+| Dashboards | `GET /api/dashboard`, `GET /api/estatisticas` | Logado |
+| Planilhas | `/api/importacoes` (listar, detalhar, CSV, reenviar ao Python, excluir) | `GET` logado; demais `ADMIN`/`ANALISTA` |
+| Cadastros | `/api/clientes`, `/api/contratos`, `/api/servicos`, `/api/consultores`, `/api/insights` | `GET` logado; demais `ADMIN`/`ANALISTA` |
+| Telemetria | `/api/telemetrias` | `GET`/`POST` logado; `PUT`/`DELETE` `ADMIN` |
+| Usuários | `/api/usuarios` | `ADMIN` |
+
+Rotas que não são públicas exigem o cabeçalho `Authorization: Bearer <token>`.
+
+## Testes
+
+| Onde | Comando | O que cobre |
+|---|---|---|
+| `BackEnd/` | `./mvnw test` | 15 testes de integração da API (`ApiIntegrationTests`) com H2 em memória, mais o teste de contexto |
+| `FrontEnd/` | `npm test` | Vitest: stores (`authStore`, `uploadStore`, `planilhasStore`) e `utils/formato` |
+| `FrontEnd/` | `npm run lint` | ESLint |
+| `analytics-python/` | `POST /testar` em http://localhost:8000/docs com `amostras/clientes.json` | Limpeza e cálculo sem gravar no banco |
+
+## Deploy
+
+| Serviço | Como |
+|---|---|
+| Front-end | Vercel, projeto com raiz em `FrontEnd/`. `FrontEnd/vercel.json` reescreve todas as rotas pra `/index.html` (links diretos e F5) |
+| Back-end | GitHub Actions (`.github/workflows/main_datainsights-api-enzo.yml`): a cada push na `main`, roda `./mvnw clean package -DskipTests` em `BackEnd/` e publica o `.jar` no App Service `datainsights-api-enzo` |
+| Python | Ainda não publicado |
+
+## Documentação
+
+- [Front-end](FrontEnd/README.md)
+- [Back-end](BackEnd/README.md)
+- [Ciência de dados](analytics-python/README.md)
+
+## Autor
+
 - Aluno: Enzo Turcovic
-- Disciplina: Framework Front-End
 - Professora: Ma. Tatiana Aparecida de Almeida
+- Projeto acadêmico, SENAI
