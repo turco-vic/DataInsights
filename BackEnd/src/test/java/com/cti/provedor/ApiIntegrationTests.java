@@ -10,6 +10,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -84,6 +85,24 @@ class ApiIntegrationTests {
         mvc.perform(auth(get("/api/clientes"))).andExpect(status().isOk());
         mvc.perform(get("/api/publico/estatisticas")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.planilhasProcessadas").exists());
+        mvc.perform(get("/api/health")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ok"));
+    }
+
+    /** As origens vêm de app.cors.origens (lista separada por vírgula, com espaços e padrões). */
+    @Test
+    void corsLiberaSoAsOrigensConfiguradas() throws Exception {
+        mvc.perform(options("/api/clientes").header("Origin", "https://datainsightssenai.vercel.app")
+                .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://datainsightssenai.vercel.app"));
+        mvc.perform(options("/api/clientes").header("Origin", "http://localhost:5173")
+                .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+        mvc.perform(options("/api/clientes").header("Origin", "https://outro-site.example")
+                .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isForbidden());
     }
 
     @Test
