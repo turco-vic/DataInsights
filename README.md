@@ -5,7 +5,7 @@
 
 **Projeto Integrador** do curso de **Análise e Desenvolvimento de Sistemas (ADS)** do **SENAI**, feito sobre a situação de aprendizagem da empresa **CTI Provedor**.
 
-Aplicação web B2B pra validar e analisar a planilha de clientes da CTI. A pessoa envia o arquivo, vê todas as inconsistências antes de qualquer gravação e só consegue importar uma planilha 100% consistente. Depois acompanha a carteira no dashboard, mantém os cadastros (clientes, contratos, consultores, serviços e insights) e vê as estatísticas calculadas pelo serviço Python.
+Aplicação web B2B para validar e analisar a planilha de clientes da CTI. A pessoa envia o arquivo, vê todas as inconsistências antes de qualquer gravação e só consegue importar uma planilha 100% consistente. Depois acompanha a carteira no dashboard, mantém os cadastros (clientes, contratos, consultores, serviços e insights) e vê as estatísticas calculadas pelo serviço Python.
 
 | Serviço | Endereço |
 |---|---|
@@ -13,7 +13,7 @@ Aplicação web B2B pra validar e analisar a planilha de clientes da CTI. A pess
 | API (back-end, Azure App Service) | https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net/api/publico/estatisticas |
 | Serviço de dados (Python) | URL_PYTHON_PENDENTE/saude |
 
-> A API não tem rota de health check: `GET /api/publico/estatisticas` é a única rota pública de leitura e serve pra conferir se ela está no ar.
+> A API não tem rota de health check: `GET /api/publico/estatisticas` é a única rota pública de leitura e serve para conferir se ela está no ar.
 
 ---
 
@@ -122,7 +122,7 @@ flowchart LR
 Fluxo da planilha:
 
 1. O front lê o arquivo, padroniza e valida cada linha (`stores/uploadStore.js`).
-2. Sem nenhum erro, envia a planilha inteira pra `POST /api/importacoes`.
+2. Sem nenhum erro, envia a planilha inteira para `POST /api/importacoes`.
 3. O back padroniza e valida de novo (`ClienteValidacaoService`); se achar qualquer inconsistência, responde `400` e não grava nada.
 4. Se estiver consistente, grava os clientes e contratos, o histórico da planilha, os insights automáticos e a telemetria.
 5. Depois do commit, `PythonEtlService` envia as linhas ao Python (se `ETL_ATIVO=true`), que grava as estatísticas. A tela **Análise (Python)** lê esse resultado.
@@ -268,7 +268,7 @@ Acesse http://localhost:5173. Sem `VITE_API_BASE_URL`, o front usa `http://local
 
 ### Variáveis de ambiente
 
-| Serviço | Variável | Pra quê | Padrão |
+| Serviço | Variável | Para quê | Padrão |
 |---|---|---|---|
 | `FrontEnd` | `VITE_API_BASE_URL` | Endereço da API (lido no build) | `http://localhost:8080` |
 | `FrontEnd` | `VITE_CONTATO_EMAIL` | E-mail do link "Contato" no rodapé | vazio (link oculto) |
@@ -279,7 +279,7 @@ Acesse http://localhost:5173. Sem `VITE_API_BASE_URL`, o front usa `http://local
 | `BackEnd` | `CADASTRO_ABERTO` | Libera o cadastro público | `true` |
 | `BackEnd` | `CADASTRO_PAPEL_PADRAO` | Papel das contas do cadastro público | `LEITOR` |
 | `BackEnd` | `MAIL_FROM` | Remetente dos e-mails | `nao-responda@datainsights.local` |
-| `BackEnd` | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Servidor de e-mail; sem ele, os e-mails vão pro log | vazio |
+| `BackEnd` | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Servidor de e-mail; sem ele, os e-mails vão para o log | vazio |
 | `BackEnd` | `ETL_URL` | Endereço do `POST /etl` do Python | `http://localhost:8000/etl` |
 | `BackEnd` | `ETL_KEY` | Chave enviada no cabeçalho `X-ETL-Key` | vazio |
 | `BackEnd` | `ETL_ATIVO` | Liga o envio ao Python (`false` em produção hoje) | `true` |
@@ -318,7 +318,7 @@ Rotas que não são públicas exigem o cabeçalho `Authorization: Bearer <token>
 
 | Serviço | Como |
 |---|---|
-| Front-end | Vercel, projeto com raiz em `FrontEnd/`. `FrontEnd/vercel.json` reescreve todas as rotas pra `/index.html` (links diretos e F5) |
+| Front-end | Vercel, projeto com raiz em `FrontEnd/`. `FrontEnd/vercel.json` reescreve todas as rotas para `/index.html` (links diretos e F5) |
 | Back-end | GitHub Actions (`.github/workflows/main_datainsights-api-enzo.yml`): a cada push na `main`, roda `./mvnw clean package -DskipTests` em `BackEnd/` e publica o `.jar` no App Service `datainsights-api-enzo` |
 | Python | Ainda não publicado |
 

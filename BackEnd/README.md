@@ -4,7 +4,7 @@ API REST do DataInsights em **Spring Boot**. É a camada de segurança e de regr
 
 **API em produção (Azure App Service):** https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net
 
-A API não tem rota de health check. Pra conferir se ela está no ar, use a rota pública `GET /api/publico/estatisticas`.
+A API não tem rota de health check. Para conferir se ela está no ar, use a rota pública `GET /api/publico/estatisticas`.
 
 ## Tecnologias
 
@@ -32,7 +32,7 @@ Versões do `pom.xml`:
 | 2 | **Autorização** | Regras por rota e papel em `SecurityConfig`; o papel vem do banco a cada requisição, não do token | Não |
 | 3 | **Validação no servidor** | `ClienteValidacaoService` padroniza e valida a planilha inteira, linha a linha e entre linhas, e confere o banco | Não |
 | 4 | **Importação** | `ImportacaoService` + `ClienteService.gravarLote()` gravam clientes, consultores, serviços e contratos, o histórico, os insights e a telemetria | `clientes`, `consultores`, `servicos`, `contratos`, `importacoes`, `insights`, `telemetrias` |
-| 5 | **Chamada ao Python** | `PythonEtlService` envia as linhas importadas pra `POST /etl` depois do commit | Só atualiza `importacoes.status_etl` em caso de erro |
+| 5 | **Chamada ao Python** | `PythonEtlService` envia as linhas importadas para `POST /etl` depois do commit | Só atualiza `importacoes.status_etl` em caso de erro |
 | 6 | **Leitura** | Dashboard da carteira (`DashboardService`), cadastros, histórico e estatísticas do Python | Não |
 
 > **Por que validar de novo se o front já validou? ("never trust the client")** Tudo o que roda no navegador pode ser alterado, e a API pode ser chamada direto, sem passar pela tela. O servidor só confia no que ele mesmo conferiu: se encontrar qualquer inconsistência, responde `400` com a lista completa e não grava nada.
@@ -42,7 +42,7 @@ Versões do `pom.xml`:
 | Decisão | Por quê |
 |---|---|
 | **O Java grava clientes e contratos; o Python grava só a estatística do lote** (o modelo da disciplina faz o contrário) | A importação precisa de regras que já vivem no back-end: e-mail que pertence a outro cliente, criação ou atualização pelo código, vínculo com consultor e serviço, insights automáticos e telemetria, tudo na mesma transação. Gravando no Java, a importação é **tudo ou nada** e não depende do Python estar ligado. O Python fica com o que é dele: a análise estatística (`estatistica_lote`) e a etapa do ETL (`importacoes.status_etl`). Assim os dados não são gravados duas vezes |
-| **Planilha tudo ou nada** | Uma importação parcial deixaria a carteira incoerente com a planilha. Com qualquer inconsistência, nada é gravado e todas voltam de uma vez pra serem corrigidas |
+| **Planilha tudo ou nada** | Uma importação parcial deixaria a carteira incoerente com a planilha. Com qualquer inconsistência, nada é gravado e todas voltam de uma vez para serem corrigidas |
 | **Python chamado depois do commit, em fila própria** | `@TransactionalEventListener(AFTER_COMMIT)` garante que o Python encontre a importação já gravada; a fila de uma thread não segura a resposta do upload |
 | **Papel lido do banco a cada requisição** | Promoção, rebaixamento e exclusão de conta valem na hora, sem esperar o token expirar |
 | **Tabelas criadas pelo Hibernate** (`ddl-auto=update`) | Simplicidade no projeto acadêmico. Não há `schema.sql` nem migrações |
@@ -194,7 +194,7 @@ Acesso: **Público** (sem token), **Logado** (qualquer papel com token válido),
 | `POST` | `/api/auth/esqueci-senha` | Público | Envia o link de redefinição | `204` |
 | `POST` | `/api/auth/redefinir-senha` | Público | Troca a senha pelo link | `204` |
 | `GET` | `/api/publico/estatisticas` | Público | Total de planilhas e de clientes | `200` |
-| `POST` | `/api/auth/renovar` | Logado | Novo token pra mesma sessão | `200` |
+| `POST` | `/api/auth/renovar` | Logado | Novo token para a mesma sessão | `200` |
 | `GET` / `PUT` | `/api/me` | Logado | Perfil e preferências | `200` |
 | `PUT` | `/api/me/senha` | Logado | Troca a senha | `204` |
 | `GET` | `/api/dashboard` | Logado | Indicadores da carteira | `200` |
@@ -267,7 +267,7 @@ Erros de campo trazem `campos` (`{"email": "..."}`) em vez de `inconsistencias`.
 
 O back-end não lê arquivo `.env`: os valores vêm de variáveis de ambiente, com padrão depois do `:` no `application.properties`. A URL do banco e o usuário estão fixos no arquivo; só a senha vem de fora.
 
-| Variável | Pra quê | Padrão |
+| Variável | Para quê | Padrão |
 |---|---|---|
 | `DB_PASSWORD` | Senha do PostgreSQL | obrigatória |
 | `JWT_SECRET` | Chave que assina o token (32 bytes ou mais) | valor de exemplo (troque em produção) |
@@ -276,7 +276,7 @@ O back-end não lê arquivo `.env`: os valores vêm de variáveis de ambiente, c
 | `CADASTRO_ABERTO` | Libera o cadastro público | `true` |
 | `CADASTRO_PAPEL_PADRAO` | Papel das contas do cadastro público | `LEITOR` |
 | `MAIL_FROM` | Remetente | `nao-responda@datainsights.local` |
-| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Servidor de e-mail (sem ele, o e-mail vai pro log) | vazio |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Servidor de e-mail (sem ele, o e-mail vai para o log) | vazio |
 | `ETL_URL` | `POST /etl` do Python | `http://localhost:8000/etl` |
 | `ETL_KEY` | Valor do cabeçalho `X-ETL-Key` (igual ao `ETL_API_KEY` do Python) | vazio |
 | `ETL_ATIVO` | Liga o envio ao Python | `true` |

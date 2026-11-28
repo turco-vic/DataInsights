@@ -44,7 +44,7 @@ flowchart TD
 ```
 
 1. O back-end grava a importação com `status_etl = AGUARDANDO_ETL` e, depois do commit, chama `POST /etl`.
-2. `reservar_lote()` troca o status pra `PROCESSANDO`, só se ainda estiver `AGUARDANDO_ETL` (evita dois ETLs no mesmo lote).
+2. `reservar_lote()` troca o status para `PROCESSANDO`, só se ainda estiver `AGUARDANDO_ETL` (evita dois ETLs no mesmo lote).
 3. `tratar()` limpa e padroniza; `calcular()` monta o JSON de indicadores e chama `gerar_insights()`.
 4. `gravar_resultado()` grava o JSON e marca `PROCESSADO`, numa transação só.
 5. Se qualquer etapa falhar, `marcar_erro()` grava `ERRO` com o motivo e a API responde `500`.
@@ -61,7 +61,7 @@ O serviço não devolve os indicadores ao back-end: grava no banco e responde s�
 | `banco.py` | Único módulo que escreve no banco (`reservar_lote`, `marcar_erro`, `gravar_resultado`) |
 | `config.py` | Lê o `.env` e monta a URL de conexão |
 | `testar_conexao.py` | Testa a conexão e as tabelas |
-| `amostras/clientes.json` | Duas linhas de exemplo pra `POST /testar` |
+| `amostras/clientes.json` | Duas linhas de exemplo para `POST /testar` |
 
 ## Limpeza e padronização · `limpeza.py`
 
@@ -250,7 +250,7 @@ copy .env.example .env      # Linux/macOS: cp .env.example .env
 | `DB_SSLMODE` | O Azure exige `require` | `require` |
 | `ETL_API_KEY` | Chave exigida em `X-ETL-Key`; igual a `ETL_KEY` do back-end | vazio (sem chave) |
 
-O `.env` nunca vai pro Git (está no `.gitignore`). O IP de quem roda o serviço precisa estar liberado no firewall do Azure.
+O `.env` nunca vai para o Git (está no `.gitignore`). O IP de quem roda o serviço precisa estar liberado no firewall do Azure.
 
 ## Execução e testes
 
@@ -265,6 +265,6 @@ uvicorn api:app --port 8000         # http://localhost:8000/docs
 
 | Teste | Como | Esperado |
 |---|---|---|
-| Conexão | `python testar_conexao.py` | `Conectou!` e `Planilhas no banco: N`; se as tabelas não existem, pede pra rodar o back-end antes |
+| Conexão | `python testar_conexao.py` | `Conectou!` e `Planilhas no banco: N`; se as tabelas não existem, pede para rodar o back-end antes |
 | Cálculo sem gravar | `POST /testar` no Swagger com `amostras/clientes.json` | 2 clientes; segmentos `IND.` → `Indústria` e `Comercio` → `Comércio`; consultor `carlos lima` → `Carlos Lima` |
-| Integrado | Python ligado, back-end com `ETL_ATIVO=true`, enviar uma planilha pelo site | Na tela Análise, a etapa passa de "Aguardando o Python" pra "Processado" e os gráficos aparecem |
+| Integrado | Python ligado, back-end com `ETL_ATIVO=true`, enviar uma planilha pelo site | Na tela Análise, a etapa passa de "Aguardando o Python" para "Processado" e os gráficos aparecem |

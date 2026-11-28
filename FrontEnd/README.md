@@ -40,7 +40,7 @@ O navegador só conversa com a API (`services/api.js`). Ele não tem credencial 
 
 ### Validar no front não substitui o servidor
 
-A validação no navegador existe pra **usabilidade**: a pessoa vê todos os erros na hora, com linha, coluna e descrição, sem esperar a rede e sem gravar nada. Mas qualquer código que roda no navegador pode ser alterado, e a API pode ser chamada direto (Postman, Thunder Client). Por isso o back-end padroniza e valida a planilha inteira de novo (`ClienteValidacaoService`) e confere regras que o front não consegue ver, como um e-mail que já pertence a outro cliente do banco. Se o servidor achar algo, as inconsistências dele entram na lista de erros da tela (tipo "Recusado pelo servidor").
+A validação no navegador existe para **usabilidade**: a pessoa vê todos os erros na hora, com linha, coluna e descrição, sem esperar a rede e sem gravar nada. Mas qualquer código que roda no navegador pode ser alterado, e a API pode ser chamada direto (Postman, Thunder Client). Por isso o back-end padroniza e valida a planilha inteira de novo (`ClienteValidacaoService`) e confere regras que o front não consegue ver, como um e-mail que já pertence a outro cliente do banco. Se o servidor achar algo, as inconsistências dele entram na lista de erros da tela (tipo "Recusado pelo servidor").
 
 ## Arquitetura
 
@@ -148,7 +148,7 @@ Com "Manter conectado", token e usuário ficam no `localStorage` (chaves `di_tok
 
 ## Leitura e validação da planilha
 
-`processarPlanilha()` lê a **primeira aba** do arquivo. CSV é lido como texto pra que `05/07/2024` seja tratado como data brasileira. Os nomes das colunas são normalizados (sem espaços nas pontas, minúsculas, espaços viram `_`).
+`processarPlanilha()` lê a **primeira aba** do arquivo. CSV é lido como texto para que `05/07/2024` seja tratado como data brasileira. Os nomes das colunas são normalizados (sem espaços nas pontas, minúsculas, espaços viram `_`).
 
 **Arquivo:** `.xlsx`, `.xls` ou `.csv`, até 50 MB (`TAMANHO_MAXIMO_MB`).
 
@@ -178,7 +178,7 @@ Com "Manter conectado", token e usuário ficam no `localStorage` (chaves `di_tok
 | Registro duplicado | Código ou e-mail repetido na planilha |
 | Recusado pelo servidor | Inconsistência devolvida pelo back-end no `400` |
 
-O botão de envio só habilita com `podeEnviar` (nenhum erro). `importar()` envia **todas as linhas** pra `POST /api/importacoes`, junto com `nomeArquivo`, `totalLinhas` e `erros`, com tempo limite de 120 s.
+O botão de envio só habilita com `podeEnviar` (nenhum erro). `importar()` envia **todas as linhas** para `POST /api/importacoes`, junto com `nomeArquivo`, `totalLinhas` e `erros`, com tempo limite de 120 s.
 
 ## Axios
 
@@ -195,7 +195,7 @@ O botão de envio só habilita com `podeEnviar` (nenhum erro). `importar()` envi
 | Interceptador | Função |
 |---|---|
 | Requisição | Lê o token da `authStore` e adiciona `Authorization: Bearer <token>` |
-| Resposta | Em `401` fora das rotas que terminam em `/login`, chama `logout()` e redireciona pra `/login?redirect=<página atual>` |
+| Resposta | Em `401` fora das rotas que terminam em `/login`, chama `logout()` e redireciona para `/login?redirect=<página atual>` |
 
 `mensagemErro(error, padrao)` monta o texto da tela a partir do JSON de erro da API (`mensagem` e, quando houver, os `campos` inválidos). Sem resposta do servidor, devolve "Servidor indisponível: não foi possível falar com o back-end."
 
@@ -220,7 +220,7 @@ O botão de envio só habilita com `podeEnviar` (nenhum erro). `importar()` envi
 | `/login`, `/cadastro`, `/recuperar-senha` | `Login`, `Signup`, `ForgotPassword` | `somenteVisitante` |
 | `/redefinir-senha` | `RedefinirSenha` | - |
 | `/termos`, `/privacidade` | `Termos`, `Privacidade` | - |
-| `/app` | `AppShell` + `Dashboard` | `requiresAuth` (vale pra todas as filhas) |
+| `/app` | `AppShell` + `Dashboard` | `requiresAuth` (vale para todas as filhas) |
 | `/app/analise`, `/app/planilhas`, `/app/dataset` | `Analise`, `Files`, `Dataset` | - |
 | `/app/upload`, `/app/relatorio` | `Upload`, `Relatorio` | `papeis: ['admin', 'analista']` |
 | `/app/clientes`, `/app/clientes/:id` | `Clientes`, `ClienteDetalhe` | - |
@@ -267,4 +267,4 @@ npm run preview           # serve o dist/ localmente
 
 Variáveis `VITE_` entram no momento do build: depois de mudar, reinicie o `npm run dev` ou gere o build de novo.
 
-**Vercel:** o projeto tem raiz em `FrontEnd/`. O `vercel.json` reescreve todas as rotas pra `/index.html`, então links diretos (como o de redefinir senha que vai por e-mail) e F5 em telas como `/app/clientes` abrem a aplicação em vez de dar 404.
+**Vercel:** o projeto tem raiz em `FrontEnd/`. O `vercel.json` reescreve todas as rotas para `/index.html`, então links diretos (como o de redefinir senha que vai por e-mail) e F5 em telas como `/app/clientes` abrem a aplicação em vez de dar 404.
