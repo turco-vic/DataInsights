@@ -10,10 +10,10 @@ Aplicação web B2B para validar e analisar a planilha de clientes da CTI. A pes
 | Serviço | Endereço |
 |---|---|
 | Aplicação (front-end, Vercel) | https://datainsightssenai.vercel.app |
-| API (back-end, Azure App Service) | https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net/api/publico/estatisticas |
+| API (back-end, Azure App Service) | https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net/api/health |
 | Serviço de dados (Python) | URL_PYTHON_PENDENTE/saude |
 
-> A API não tem rota de health check: `GET /api/publico/estatisticas` é a única rota pública de leitura e serve para conferir se ela está no ar.
+> `GET /api/health` é público e responde `{"status":"ok"}` quando a API está no ar.
 
 ---
 
@@ -295,7 +295,7 @@ Resumo das rotas. A tabela completa, com o acesso de cada método e os códigos 
 | Grupo | Rotas | Acesso |
 |---|---|---|
 | Login e conta | `POST /api/usuarios/login`, `POST /api/consultores/login`, `POST /api/auth/cadastro`, `POST /api/auth/esqueci-senha`, `POST /api/auth/redefinir-senha` | Público |
-| Números públicos | `GET /api/publico/estatisticas` | Público |
+| Health check e números públicos | `GET /api/health`, `GET /api/publico/estatisticas` | Público |
 | Sessão e perfil | `POST /api/auth/renovar`, `GET`/`PUT /api/me`, `PUT /api/me/senha` | Logado |
 | Dashboards | `GET /api/dashboard`, `GET /api/estatisticas` | Logado |
 | Planilhas | `/api/importacoes` (listar, detalhar, CSV, reenviar ao Python, excluir) | `GET` logado; demais `ADMIN`/`ANALISTA` |

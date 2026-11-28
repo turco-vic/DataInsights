@@ -4,7 +4,7 @@ API REST do DataInsights em **Spring Boot**. É a camada de segurança e de regr
 
 **API em produção (Azure App Service):** https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net
 
-A API não tem rota de health check. Para conferir se ela está no ar, use a rota pública `GET /api/publico/estatisticas`.
+Health check público: `GET /api/health` responde `{"status":"ok"}` quando a API está no ar.
 
 ## Tecnologias
 
@@ -94,6 +94,7 @@ flowchart LR
 | Consultores | `ConsultorController` | `ConsultorService` | `ConsultorRepository` / `Consultor` |
 | Insights | `InsightController` | `InsightService` | `InsightRepository` / `Insight` |
 | Telemetria | `TelemetriaController` | `TelemetriaService`, `EventoService` (eventos do servidor) | `TelemetriaRepository` / `Telemetria` |
+| Health check | `HealthController` | - | - |
 | Dashboards | `PainelController` | `DashboardService`, `ImportacaoService.estatisticas()` | `ClienteRepository`, `ContratoRepository`, `InsightRepository`, `ImportacaoRepository` |
 | Resumo semanal | - | `ResumoSemanalService` (`@Scheduled`, segunda 8h, `America/Sao_Paulo`) | `UsuarioRepository`, `ImportacaoRepository` |
 | Configuração | - | `SecurityConfig`, `JwtAuthFilter`, `UsuarioLogado`, `AgendamentoConfig`, `MigracaoPapeis` | - |
@@ -193,6 +194,7 @@ Acesso: **Público** (sem token), **Logado** (qualquer papel com token válido),
 | `POST` | `/api/auth/cadastro` | Público | Cadastro (a primeira conta vira `ADMIN`) | `201` |
 | `POST` | `/api/auth/esqueci-senha` | Público | Envia o link de redefinição | `204` |
 | `POST` | `/api/auth/redefinir-senha` | Público | Troca a senha pelo link | `204` |
+| `GET` | `/api/health` | Público | Health check: `{"status":"ok"}` | `200` |
 | `GET` | `/api/publico/estatisticas` | Público | Total de planilhas e de clientes | `200` |
 | `POST` | `/api/auth/renovar` | Logado | Novo token para a mesma sessão | `200` |
 | `GET` / `PUT` | `/api/me` | Logado | Perfil e preferências | `200` |
@@ -291,7 +293,7 @@ DB_PASSWORD=sua-senha ./mvnw spring-boot:run     # PowerShell: $env:DB_PASSWORD=
 ./mvnw clean package -DskipTests                 # gera o .jar em target/
 ```
 
-A API sobe em http://localhost:8080. Na primeira subida, o Hibernate cria as tabelas e `MigracaoPapeis` dá o papel `ADMIN` a contas antigas sem papel. O banco do Azure exige SSL e o IP liberado no firewall.
+A API sobe em http://localhost:8080. Para conferir: `curl http://localhost:8080/api/health` deve responder `{"status":"ok"}`. Na primeira subida, o Hibernate cria as tabelas e `MigracaoPapeis` dá o papel `ADMIN` a contas antigas sem papel. O banco do Azure exige SSL e o IP liberado no firewall.
 
 `ApiIntegrationTests` tem 15 testes, entre eles: rotas protegidas exigem token, papéis limitam o que cada um pode fazer, planilha com qualquer inconsistência não importa nada, importação consistente guarda histórico e alimenta o dashboard, recuperação de senha, consultor e erros inesperados viram JSON simples.
 

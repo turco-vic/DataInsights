@@ -84,6 +84,8 @@ class ApiIntegrationTests {
         mvc.perform(auth(get("/api/clientes"))).andExpect(status().isOk());
         mvc.perform(get("/api/publico/estatisticas")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.planilhasProcessadas").exists());
+        mvc.perform(get("/api/health")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ok"));
     }
 
     @Test

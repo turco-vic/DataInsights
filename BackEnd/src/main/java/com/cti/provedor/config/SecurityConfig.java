@@ -48,7 +48,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/usuarios/login", "/api/consultores/login",
                                 "/api/auth/cadastro", "/api/auth/esqueci-senha", "/api/auth/redefinir-senha")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/publico/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/publico/**").permitAll()
                         // Gestão de usuários: só administradores.
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
                         // Telemetria: qualquer conta registra eventos; só administradores alteram ou
