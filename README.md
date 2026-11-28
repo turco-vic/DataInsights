@@ -72,7 +72,7 @@ DataInsights/
 | Camada | Tecnologias |
 |---|---|
 | Front-end | Vue 3, Vite, Pinia, Vue Router, Axios, SheetJS (`xlsx`), Chart.js, Tailwind CSS 4 |
-| Back-end | Spring Boot 4.1.1 (Web, Security, Data JPA, Validation, Mail), JJWT 0.12.6, driver PostgreSQL |
+| Back-end | Java 21, Spring Boot 4.1.1 (Web, Security, Data JPA, Validation, Mail), JJWT 0.12.6, driver PostgreSQL |
 | Ciência de dados | Python, FastAPI, Uvicorn, pandas, SciPy, SQLAlchemy, psycopg |
 | Banco de dados | Azure Database for PostgreSQL (SSL obrigatório) |
 | Hospedagem | Vercel (front-end), Azure App Service (back-end); Python ainda sem deploy |
@@ -238,7 +238,7 @@ erDiagram
 
 ## Como rodar localmente
 
-**Pré-requisitos:** Node.js, Java 21 (o CI usa 21; o `pom.xml` compila com `java.version` 17), Python 3, e acesso ao PostgreSQL do Azure (senha do banco e seu IP liberado no firewall). O Maven não precisa ser instalado: use o `mvnw` da pasta `BackEnd/`.
+**Pré-requisitos:** Node.js, Java 21, Python 3, e acesso ao PostgreSQL do Azure (senha do banco e seu IP liberado no firewall). O Maven não precisa ser instalado: use o `mvnw` da pasta `BackEnd/`.
 
 Ordem: **banco e Python → back-end → front-end**. O banco já existe no Azure; as tabelas são criadas pelo back-end na primeira subida.
 

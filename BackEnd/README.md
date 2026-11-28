@@ -12,7 +12,7 @@ Versões do `pom.xml`:
 
 | Dependência | Versão | Uso |
 |---|---|---|
-| Java | 21 no CI e no deploy (`actions/setup-java`); o `pom.xml` declara `java.version` 17 | Linguagem |
+| Java | 21 (`java.version` no `pom.xml`, `actions/setup-java` no CI e pilha do App Service) | Linguagem |
 | Spring Boot (`spring-boot-starter-parent`) | 4.1.1 | Base da aplicação |
 | `spring-boot-starter-web` | do Boot | API REST (controllers, JSON) |
 | `spring-boot-starter-security` | do Boot | Filtro JWT, regras de acesso, BCrypt |
