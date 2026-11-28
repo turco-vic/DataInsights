@@ -121,6 +121,7 @@ def calcular(res: ResultadoTransformacao, linhas_recebidas: int) -> dict:       
     resumo = {                                                                      # resumo geral (cartões do dashboard)
         "totalClientes": r["clientes"], "faturamentoTotal": r["total"], "media": r["media"], "mediana": r["mediana"],  # total de clientes, faturamento, média e mediana
         "desvioPadrao": r["desvioPadrao"], "minimo": r["minimo"], "maximo": r["maximo"], "q1": r["q1"], "q3": r["q3"],  # desvio padrão, mínimo, máximo e quartis
+        "amplitude": num(fat.max() - fat.min()),                                    # amplitude (máximo - mínimo)
         "segmentoMaisFrequente": moda(df["segmento"]), "nivelMaisFrequente": moda(df["nivel_cliente"]),  # segmento e nível mais frequentes (moda)
         "servicoMaisContratado": moda(df["servicos"].explode()),                    # serviço mais contratado (moda)
         "mediaServicosPorCliente": num(df["qtd_servicos"].mean()),                  # média de serviços por cliente

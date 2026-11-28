@@ -147,7 +147,7 @@ Só o que `calcular()` realmente devolve:
 
 | Grupo | Indicadores |
 |---|---|
-| `resumo` | `totalClientes`, `faturamentoTotal` (soma), `media`, `mediana`, `desvioPadrao` (amostral, `ddof=1`, só com 2 ou mais clientes), `minimo`, `maximo`, `q1` e `q3` (quartis 25% e 75%), `coeficienteVariacao` (desvio padrão ÷ média), moda de segmento, nível e serviço (`segmentoMaisFrequente`, `nivelMaisFrequente`, `servicoMaisContratado`), `mediaServicosPorCliente`, `consultores` (quantidade distinta) |
+| `resumo` | `totalClientes`, `faturamentoTotal` (soma), `media`, `mediana`, `desvioPadrao` (amostral, `ddof=1`, só com 2 ou mais clientes), `minimo`, `maximo`, `amplitude` (máximo menos mínimo), `q1` e `q3` (quartis 25% e 75%), `coeficienteVariacao` (desvio padrão ÷ média), moda de segmento, nível e serviço (`segmentoMaisFrequente`, `nivelMaisFrequente`, `servicoMaisContratado`), `mediaServicosPorCliente`, `consultores` (quantidade distinta) |
 | `porSegmento`, `porNivel`, `porConsultor` | Por categoria: `clientes`, `percentual`, `percentualFaturamento`, `faturamentoTotal`, `media`, `mediana`, `desvioPadrao`, `minimo`, `maximo` |
 | `porServico` | `contratos` (clientes distintos com o serviço), `percentual`, `faturamentoMedio` |
 | `porMes` | Meses contínuos (inclusive os sem contratação): `clientes`, `faturamento`, `acumulado` |
@@ -156,7 +156,7 @@ Só o que `calcular()` realmente devolve:
 | `qualidade` | `linhasRecebidas`, `linhasValidas`, `linhasInvalidas`, `correcoesSegmento`, `correcoesConsultor`, `correcoesNivel`, `segmentosOriginais`, `avisos` |
 | `insights` | Frases geradas por `insights.py` |
 
-Números `NaN` ou infinitos viram `null` (`num()`), e os valores saem com 2 casas (3 na correlação e no coeficiente de variação). **Não são calculados:** amplitude (máximo menos mínimo), variância e intervalo interquartil.
+Números `NaN` ou infinitos viram `null` (`num()`), e os valores saem com 2 casas (3 na correlação e no coeficiente de variação). **Não são calculados:** variância e intervalo interquartil.
 
 ### Frases · `insights.py`
 
@@ -266,5 +266,5 @@ uvicorn api:app --port 8000         # http://localhost:8000/docs
 | Teste | Como | Esperado |
 |---|---|---|
 | Conexão | `python testar_conexao.py` | `Conectou!` e `Planilhas no banco: N`; se as tabelas não existem, pede para rodar o back-end antes |
-| Cálculo sem gravar | `POST /testar` no Swagger com `amostras/clientes.json` | 2 clientes; segmentos `IND.` → `Indústria` e `Comercio` → `Comércio`; consultor `carlos lima` → `Carlos Lima` |
+| Cálculo sem gravar | `POST /testar` no Swagger com `amostras/clientes.json` | 2 clientes; segmentos `IND.` → `Indústria` e `Comercio` → `Comércio`; consultor `carlos lima` → `Carlos Lima`; no `resumo`: média e mediana `1135000.0`, desvio padrão `1011162.7`, mínimo `420000.0`, máximo `1850000.0`, amplitude `1430000.0` |
 | Integrado | Python ligado, back-end com `ETL_ATIVO=true`, enviar uma planilha pelo site | Na tela Análise, a etapa passa de "Aguardando o Python" para "Processado" e os gráficos aparecem |
