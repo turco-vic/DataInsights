@@ -225,7 +225,7 @@ Acesso: **Público** (sem token), **Logado** (qualquer papel com token válido),
 | `PUT` / `DELETE` | `/api/telemetrias/{id}` | Admin | Altera e apaga eventos | `200` / `204` |
 | `GET` / `POST` / `PUT` / `DELETE` | `/api/usuarios`, `/api/usuarios/{id}` | Admin | Gestão de usuários | `200` / `201` / `200` / `204` |
 
-Rotas que não são públicas exigem `Authorization: Bearer <token>`. O CORS libera `http://localhost:*`, `http://127.0.0.1:*` e `https://datainsightssenai.vercel.app`.
+Rotas que não são públicas exigem `Authorization: Bearer <token>`. O CORS libera as origens de `CORS_ORIGINS` (padrão: `http://localhost:*`, `http://127.0.0.1:*` e `https://datainsightssenai.vercel.app`).
 
 ## Tratamento centralizado de erros
 
@@ -267,11 +267,14 @@ Erros de campo trazem `campos` (`{"email": "..."}`) em vez de `inconsistencias`.
 
 ## Configuração
 
-O back-end não lê arquivo `.env`: os valores vêm de variáveis de ambiente, com padrão depois do `:` no `application.properties`. A URL do banco e o usuário estão fixos no arquivo; só a senha vem de fora.
+Os valores vêm de variáveis de ambiente, com padrão depois do `:` no `application.properties`. Sem nenhuma variável cadastrada, valem os padrões de produção (banco, usuário e origens atuais); só `DB_PASSWORD` é obrigatória. O `BackEnd/.env.example` lista todas com exemplos fictícios, mas o Spring não lê `.env` sozinho: cadastre as variáveis no sistema, no App Service ou na configuração de execução da IDE. O `.env` está no `.gitignore`.
 
 | Variável | Para quê | Padrão |
 |---|---|---|
-| `DB_PASSWORD` | Senha do PostgreSQL | obrigatória |
+| `DB_URL` | URL JDBC do PostgreSQL | o banco do projeto no Azure |
+| `DB_USER` | Usuário do banco | o usuário do projeto |
+| `DB_PASSWORD` | Senha do banco | obrigatória |
+| `CORS_ORIGINS` | Origens que podem chamar a API, separadas por vírgula (aceita padrões como `http://localhost:*`) | `http://localhost:*,http://127.0.0.1:*,https://datainsightssenai.vercel.app` |
 | `JWT_SECRET` | Chave que assina o token (32 bytes ou mais) | valor de exemplo (troque em produção) |
 | `JWT_EXPIRATION_LONGA_MS` | Duração com "Manter conectado" | `604800000` (7 dias); a sessão normal é 1 hora |
 | `FRONTEND_URL` | Base dos links enviados por e-mail | `http://localhost:5173` |
@@ -295,7 +298,7 @@ DB_PASSWORD=sua-senha ./mvnw spring-boot:run     # PowerShell: $env:DB_PASSWORD=
 
 A API sobe em http://localhost:8080. Para conferir: `curl http://localhost:8080/api/health` deve responder `{"status":"ok"}`. Na primeira subida, o Hibernate cria as tabelas e `MigracaoPapeis` dá o papel `ADMIN` a contas antigas sem papel. O banco do Azure exige SSL e o IP liberado no firewall.
 
-`ApiIntegrationTests` tem 15 testes, entre eles: rotas protegidas exigem token, papéis limitam o que cada um pode fazer, planilha com qualquer inconsistência não importa nada, importação consistente guarda histórico e alimenta o dashboard, recuperação de senha, consultor e erros inesperados viram JSON simples.
+`ApiIntegrationTests` tem 16 testes, entre eles: rotas protegidas exigem token, CORS só libera as origens configuradas, papéis limitam o que cada um pode fazer, planilha com qualquer inconsistência não importa nada, importação consistente guarda histórico e alimenta o dashboard, recuperação de senha, consultor e erros inesperados viram JSON simples.
 
 ## Deploy
 

@@ -272,7 +272,10 @@ Acesse http://localhost:5173. Sem `VITE_API_BASE_URL`, o front usa `http://local
 |---|---|---|---|
 | `FrontEnd` | `VITE_API_BASE_URL` | Endereço da API (lido no build) | `http://localhost:8080` |
 | `FrontEnd` | `VITE_CONTATO_EMAIL` | E-mail do link "Contato" no rodapé | vazio (link oculto) |
-| `BackEnd` | `DB_PASSWORD` | Senha do PostgreSQL (URL e usuário estão no `application.properties`) | obrigatória |
+| `BackEnd` | `DB_URL` | URL JDBC do PostgreSQL | o banco do projeto no Azure (ver `application.properties`) |
+| `BackEnd` | `DB_USER` | Usuário do banco | o usuário do projeto (ver `application.properties`) |
+| `BackEnd` | `DB_PASSWORD` | Senha do banco | obrigatória |
+| `BackEnd` | `CORS_ORIGINS` | Origens que podem chamar a API, separadas por vírgula (aceita `http://localhost:*`) | `http://localhost:*,http://127.0.0.1:*,https://datainsightssenai.vercel.app` |
 | `BackEnd` | `JWT_SECRET` | Chave que assina os tokens | valor de exemplo (troque em produção) |
 | `BackEnd` | `JWT_EXPIRATION_LONGA_MS` | Duração do token com "Manter conectado" | `604800000` (7 dias) |
 | `BackEnd` | `FRONTEND_URL` | Endereço usado nos links enviados por e-mail | `http://localhost:5173` |
@@ -286,7 +289,7 @@ Acesse http://localhost:5173. Sem `VITE_API_BASE_URL`, o front usa `http://local
 | `analytics-python` | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE` | Conexão com o mesmo PostgreSQL do back-end | ver `.env.example` |
 | `analytics-python` | `ETL_API_KEY` | Chave exigida em `POST /etl` | vazio (sem chave) |
 
-`ETL_KEY` (back-end) e `ETL_API_KEY` (Python) precisam ter o mesmo valor. Só o Python tem `.env.example`; o back-end lê variáveis de ambiente do sistema.
+`ETL_KEY` (back-end) e `ETL_API_KEY` (Python) precisam ter o mesmo valor. `BackEnd/.env.example` e `analytics-python/.env.example` listam as variáveis com exemplos fictícios. O Python lê o `.env` da pasta; o back-end não lê `.env` sozinho e usa as variáveis de ambiente do sistema (ou do App Service).
 
 ## API
 
@@ -309,7 +312,7 @@ Rotas que não são públicas exigem o cabeçalho `Authorization: Bearer <token>
 
 | Onde | Comando | O que cobre |
 |---|---|---|
-| `BackEnd/` | `./mvnw test` | 15 testes de integração da API (`ApiIntegrationTests`) com H2 em memória, mais o teste de contexto |
+| `BackEnd/` | `./mvnw test` | 16 testes de integração da API (`ApiIntegrationTests`) com H2 em memória, mais o teste de contexto |
 | `FrontEnd/` | `npm test` | Vitest: stores (`authStore`, `uploadStore`, `planilhasStore`) e `utils/formato` |
 | `FrontEnd/` | `npm run lint` | ESLint |
 | `analytics-python/` | `POST /testar` em http://localhost:8000/docs com `amostras/clientes.json` | Limpeza e cálculo sem gravar no banco |
