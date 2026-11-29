@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -38,7 +37,7 @@ public class ClienteImportacaoDTO {
     private String nomeCliente;
 
     @NotBlank(message = "O e-mail é obrigatório")
-    @Email(message = "O e-mail não é válido")
+    @Pattern(regexp = Regras.EMAIL, message = Regras.MENSAGEM_EMAIL)
     private String email;
 
     @NotBlank(message = "O consultor é obrigatório")
