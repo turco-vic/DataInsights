@@ -74,8 +74,14 @@ const niveis = computed(() => {
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 class="text-2xl font-bold tracking-tight text-navy sm:text-3xl">{{ p.nome }}</h1>
+          <p class="mt-1.5 text-sm font-semibold text-navy">
+            Dados da planilha {{ p.nome }}, enviada em {{ dataHora(p.enviadaEm) }}
+          </p>
+          <p class="mt-0.5 text-xs text-navy/50">
+            Os números desta tela são os da planilha, como ela foi enviada. O Dashboard mostra todos os clientes do banco.
+          </p>
           <p class="mt-1.5 text-sm text-navy/60">
-            Enviado por {{ p.autor }} · {{ dataHora(p.enviadaEm) }} · {{ p.totalLinhas }} linhas · {{ planilhas.colunas.length }} colunas
+            Enviado por {{ p.autor }} · {{ p.totalLinhas }} linhas · {{ planilhas.colunas.length }} colunas
           </p>
           <p class="mt-1 text-sm text-navy/60">
             Importação: {{ p.criados }} cliente(s) criado(s), {{ p.atualizados }} atualizado(s){{ p.rejeitados.length ? `, ${p.rejeitados.length} recusado(s) pelo servidor` : '' }}

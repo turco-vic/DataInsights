@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cti.provedor.dto.ClienteDTO;
 import com.cti.provedor.dto.ClienteImportacaoDTO;
-import com.cti.provedor.dto.ImportacaoResultadoDTO;
 import com.cti.provedor.model.Cliente;
 import com.cti.provedor.service.ClienteService;
 import com.cti.provedor.service.ClienteValidacaoService;
@@ -44,12 +43,6 @@ public class ClienteController {
     @PostMapping("/validar")
     public List<ClienteImportacaoDTO> validar(@RequestBody List<ClienteImportacaoDTO> clientes) {
         return validacao.validarEPreparar(clientes);
-    }
-
-    /** Importa só se o lote inteiro estiver consistente; com qualquer inconsistência, nada é gravado. */
-    @PostMapping("/importar")
-    public ImportacaoResultadoDTO importar(@RequestBody List<ClienteImportacaoDTO> dados) {
-        return service.importar(dados);
     }
 
     @PostMapping

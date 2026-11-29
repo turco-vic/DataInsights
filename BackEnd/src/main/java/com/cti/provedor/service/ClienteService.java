@@ -34,12 +34,10 @@ public class ClienteService {
     private final InsightRepository insightRepository;
     private final TelemetriaRepository telemetriaRepository;
     private final EventoService eventos;
-    private final ClienteValidacaoService validacao;
 
     public ClienteService(ClienteRepository clienteRepository, ConsultorRepository consultorRepository,
             ServicoRepository servicoRepository, ContratoRepository contratoRepository,
-            InsightRepository insightRepository, TelemetriaRepository telemetriaRepository, EventoService eventos,
-            ClienteValidacaoService validacao) {
+            InsightRepository insightRepository, TelemetriaRepository telemetriaRepository, EventoService eventos) {
         this.clienteRepository = clienteRepository;
         this.consultorRepository = consultorRepository;
         this.servicoRepository = servicoRepository;
@@ -47,7 +45,6 @@ public class ClienteService {
         this.insightRepository = insightRepository;
         this.telemetriaRepository = telemetriaRepository;
         this.eventos = eventos;
-        this.validacao = validacao;
     }
 
     /** Filtros opcionais: busca (nome, código ou e-mail), segmento, nível, UF e consultor. */
@@ -138,13 +135,10 @@ public class ClienteService {
                         .orElseThrow(() -> new RecursoNaoEncontradoException("Consultor não encontrado")));
     }
 
-    /** Valida o lote inteiro e só grava se não houver nenhuma inconsistência (tudo ou nada). */
-    @Transactional
-    public ImportacaoResultadoDTO importar(List<ClienteImportacaoDTO> dados) {
-        return gravarLote(validacao.validarEPreparar(dados));
-    }
-
-    /** Grava um lote já validado e padronizado pelo ClienteValidacaoService. */
+    /**
+     * Grava um lote já validado e padronizado pelo ClienteValidacaoService. A única entrada é
+     * POST /api/importacoes (ImportacaoService), que também guarda o histórico e chama o ETL.
+     */
     @Transactional
     public ImportacaoResultadoDTO gravarLote(List<ClienteImportacaoDTO> clientes) {
         ImportacaoResultadoDTO resultado = new ImportacaoResultadoDTO(clientes.size());

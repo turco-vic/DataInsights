@@ -162,10 +162,10 @@ Com "Manter conectado", token e usuário ficam no `localStorage` (chaves `di_tok
 | `codigo_cliente`, `nivel_cliente`, `uf` | Maiúsculas | `cti001` → `CTI001`, `sp` → `SP` |
 | `email` | Minúsculas | `Contato@MH.com.br` → `contato@mh.com.br` |
 | `nome_cliente`, `consultor`, `cidade` | Capitaliza quando o texto está todo em maiúsculas ou minúsculas; `de`, `da`, `do`, `das`, `dos`, `e` ficam minúsculos | `ANA SOUZA` → `Ana Souza` |
-| `segmento` | Sinônimos de `MAPA_SEGMENTOS` | `IND.` → `Indústria`, `COMERCIO` → `Comércio` |
+| `segmento` | Sinônimos de `MAPA_SEGMENTOS`, com a mesma chave do back-end (sem acento, maiúsculas, sem pontos) | `IND`, `IND.` → `Indústria`, `COMERCIO` → `Comércio` |
 | `faturamento_anual` | Número (aceita `R$`, ponto de milhar e vírgula decimal) | `R$ 1.850.000,50` → `1850000.5` |
 | `servicos_contratados` | Lista separada por `;` | `Backup; Firewall` → `["Backup", "Firewall"]` |
-| `data_contratacao` | `DD/MM/AAAA`, data do Excel ou texto de data | `15/01/2025` → 15 de janeiro de 2025 |
+| `data_contratacao` | `DD/MM/AAAA`, `AAAA-MM-DD` (lida como data local), data do Excel ou texto de data | `15/01/2025` → 15 de janeiro de 2025 |
 
 **Regras** (cada violação vira um erro com linha, coluna, tipo e descrição):
 
@@ -173,8 +173,8 @@ Com "Manter conectado", token e usuário ficam no `localStorage` (chaves `di_tok
 |---|---|
 | Coluna ausente | Coluna obrigatória faltando no cabeçalho |
 | Campo vazio | Coluna obrigatória sem valor |
-| Dado fora do padrão | Código fora de `CTI` + 3 ou mais dígitos; segmento fora de Indústria, Comércio, Serviços, Saúde, Educação e Tecnologia; nível fora de A/B/C; faturamento que não é número ou não é maior que zero; serviços vazios; data inválida ou no futuro; UF que não existe |
-| E-mail inválido | Fora do formato `nome@dominio.tld` |
+| Dado fora do padrão | Código fora de `CTI` + 3 ou mais dígitos; segmento fora de Indústria, Comércio, Serviços, Saúde, Educação e Tecnologia; nível fora de A/B/C; faturamento que não é número ou não é maior que zero; serviços vazios; data inválida ou no futuro; UF que não existe; texto acima do tamanho máximo do back-end (código 20, nome 150, consultor 120, cidade 100) |
+| E-mail inválido | Fora de `PADRAO_EMAIL` (`utils/dominio.js`), a mesma regex do back-end: exige ponto no domínio, então `contato@empresa` é recusado |
 | Registro duplicado | Código ou e-mail repetido na planilha |
 | Recusado pelo servidor | Inconsistência devolvida pelo back-end no `400` |
 

@@ -13,6 +13,10 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
 
     boolean existsByClienteAndServico(Cliente cliente, Servico servico);
 
+    boolean existsByClienteIdAndServicoId(Long clienteId, Long servicoId);
+
+    boolean existsByClienteIdAndServicoIdAndIdNot(Long clienteId, Long servicoId, Long id);
+
     List<Contrato> findByClienteId(Long clienteId);
 
     long countByServicoId(Long servicoId);

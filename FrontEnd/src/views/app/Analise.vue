@@ -108,6 +108,12 @@ onBeforeUnmount(() => relogio && clearInterval(relogio));
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-navy sm:text-3xl">Análise da planilha</h1>
         <p class="mt-1.5 text-sm text-navy/60">Estatísticas e insights calculados pelo serviço Python (pandas)</p>
+        <p v-if="lote" class="mt-1 text-sm font-semibold text-navy">
+          Dados da planilha {{ lote.nomeArquivo }}, enviada em {{ dataHora(lote.enviadaEm) }}
+        </p>
+        <p v-if="lote" class="mt-0.5 text-xs text-navy/50">
+          Só os clientes desta planilha, como foram enviados. O Dashboard mostra todos os clientes do banco.
+        </p>
       </div>
       <select v-if="planilhas.lista.length" v-model="loteId" @change="trocarPlanilha" :class="campo" class="max-w-80" aria-label="Planilha">
         <option v-for="p in planilhas.lista" :key="p.id" :value="p.id">{{ p.nomeArquivo }} · {{ dataHora(p.enviadaEm) }}</option>

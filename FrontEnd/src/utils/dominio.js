@@ -4,6 +4,20 @@ export const SEGMENTOS = ['Indústria', 'Comércio', 'Serviços', 'Saúde', 'Edu
 
 export const NIVEIS = ['A', 'B', 'C'];
 
+/**
+ * E-mail do cliente: a mesma regex do back-end (Regras.EMAIL em BackEnd/.../dto/Regras.java).
+ * Exige um ponto no domínio e 2+ caracteres no fim: "contato@empresa" é recusado.
+ */
+export const PADRAO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Tamanhos máximos aceitos pelo back-end (ClienteImportacaoDTO e ClienteDTO). */
+export const TAMANHOS_MAXIMOS = {
+  codigo_cliente: 20,
+  nome_cliente: 150,
+  consultor: 120,
+  cidade: 100,
+};
+
 export const UFS = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
   'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',

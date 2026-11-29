@@ -162,4 +162,47 @@ describe('uploadStore', () => {
     store.arquivo = { name: 'ok.csv', size: 1024 };
     expect(store.validarArquivo()).toBe(true);
   });
+
+  it('aceita "IND" e "COM" sem ponto, como o back-end', () => {
+    const store = useUploadStore();
+    validar(store, [linha(2, { segmento: 'IND' }), linha(3, { codigo_cliente: 'CTI002', email: 'b@empresa.com', segmento: 'com' })]);
+
+    expect(store.erros).toEqual([]);
+    expect(store.linhasValidas.map((c) => c.segmento)).toEqual(['Indústria', 'Comércio']);
+  });
+
+  it('lê "AAAA-MM-DD" como data local, sem voltar um dia', () => {
+    const store = useUploadStore();
+    validar(store, [linha(2, { data_contratacao: '2025-01-15' })]);
+
+    expect(store.erros).toEqual([]);
+    expect(store.linhasValidas[0].data_contratacao).toEqual(new Date(2025, 0, 15));
+  });
+
+  it('recusa "AAAA-MM-DD" que não existe', () => {
+    const store = useUploadStore();
+    validar(store, [linha(2, { data_contratacao: '2025-02-30' })]);
+
+    expect(store.erros.map((e) => e.campo)).toEqual(['data_contratacao']);
+  });
+
+  it('confere os tamanhos máximos do back-end (20/150/120/100)', () => {
+    const store = useUploadStore();
+    validar(store, [linha(2, {
+      codigo_cliente: `CTI${'1'.repeat(18)}`,
+      nome_cliente: 'N'.repeat(151),
+      consultor: 'C'.repeat(121),
+      cidade: 'Cidade'.repeat(17),
+    })], false);
+
+    expect(store.erros.map((e) => e.campo)).toEqual(['codigo_cliente', 'nome_cliente', 'consultor', 'cidade']);
+    expect(store.erros[0].descricao).toContain('O máximo é 20');
+  });
+
+  it('usa a mesma regex de e-mail do back-end', () => {
+    const store = useUploadStore();
+    validar(store, [linha(2, { email: 'contato@clinicabemestar' })]);
+
+    expect(store.erros.map((e) => e.tipo)).toEqual([TIPOS_ERRO.EMAIL]);
+  });
 });

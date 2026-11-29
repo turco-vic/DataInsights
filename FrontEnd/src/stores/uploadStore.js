@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 // A biblioteca de planilhas é grande: só é baixada quando alguém processa um arquivo.
 let XLSX = null;
 import api, { mensagemErro } from '../services/api';
-import { NIVEIS, SEGMENTOS, UFS } from '../utils/dominio';
+import { NIVEIS, PADRAO_EMAIL, SEGMENTOS, TAMANHOS_MAXIMOS, UFS } from '../utils/dominio';
 
 export const TIPOS_ERRO = {
   COLUNA: 'Coluna ausente',
@@ -18,23 +18,20 @@ export const TIPOS_AVISO = {
   PADRONIZADO: 'Texto padronizado',
 };
 
+// Mesmo dicionário do back-end (ClienteValidacaoService.SEGMENTOS): a chave é o texto sem acento,
+// em maiúsculas e sem pontos, então "IND", "IND.", "industria" e "INDÚSTRIA" viram "Indústria".
 const MAPA_SEGMENTOS = {
-  'IND.': 'Indústria',
+  IND: 'Indústria',
   INDUSTRIA: 'Indústria',
-  'INDÚSTRIA': 'Indústria',
-  'COM.': 'Comércio',
+  COM: 'Comércio',
   COMERCIO: 'Comércio',
-  'COMÉRCIO': 'Comércio',
   SERVICO: 'Serviços',
-  'SERVIÇO': 'Serviços',
   SERVICOS: 'Serviços',
-  'SERVIÇOS': 'Serviços',
   SAUDE: 'Saúde',
-  'SAÚDE': 'Saúde',
   EDUCACAO: 'Educação',
-  'EDUCAÇÃO': 'Educação',
   TECNOLOGIA: 'Tecnologia',
 };
+const chaveSegmento = (texto) => texto.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replaceAll('.', '');
 const SEGMENTOS_VALIDOS = SEGMENTOS;
 const NIVEIS_VALIDOS = NIVEIS;
 const EXTENSOES_ACEITAS = ['.xlsx', '.xls', '.csv'];
@@ -42,7 +39,6 @@ export const TAMANHO_MAXIMO_MB = 50;
 const TEMPO_LIMITE_IMPORTACAO_MS = 120000;
 
 const PADRAO_CODIGO = /^CTI\d{3,}$/;
-const PADRAO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const CAMPOS_OBRIGATORIOS = {
   codigo_cliente: 'Código do cliente',
@@ -97,11 +93,14 @@ function converterData(valor) {
   const texto = String(valor ?? '').trim();
   if (!texto) return null;
 
+  // DD/MM/AAAA e AAAA-MM-DD viram data local. new Date("2025-01-15") seria meia-noite em UTC,
+  // que no fuso de Brasília ainda é o dia 14.
   const br = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (br) {
-    const [, dia, mes, ano] = br.map(Number);
+  const iso = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (br || iso) {
+    const [dia, mes, ano] = br ? br.slice(1).map(Number) : iso.slice(1).map(Number).reverse();
     const data = new Date(ano, mes - 1, dia);
-    return data.getDate() === dia && data.getMonth() === mes - 1 ? data : null;
+    return data.getFullYear() === ano && data.getDate() === dia && data.getMonth() === mes - 1 ? data : null;
   }
 
   const data = new Date(texto);
@@ -287,7 +286,7 @@ export const useUploadStore = defineStore('upload', {
         nome_cliente: texto('nome_cliente', capitalizar),
         email: texto('email', (v) => v.toLowerCase()),
         consultor: texto('consultor', capitalizar),
-        segmento: texto('segmento', (v) => MAPA_SEGMENTOS[v.toUpperCase()] || v),
+        segmento: texto('segmento', (v) => MAPA_SEGMENTOS[chaveSegmento(v)] || v),
         nivel_cliente: texto('nivel_cliente', (v) => v.toUpperCase()),
         faturamento_anual: converterNumero(linha.faturamento_anual),
         servicos_contratados: separarServicos(linha.servicos_contratados),
@@ -321,6 +320,15 @@ export const useUploadStore = defineStore('upload', {
         Object.entries(CAMPOS_OBRIGATORIOS).forEach(([campo, rotulo]) => {
           if (!colunasAusentes.has(campo) && vazio(original[campo])) {
             erro(campo, TIPOS_ERRO.VAZIO, `${rotulo} não preenchido.`);
+          }
+        });
+
+        // Tamanhos máximos do back-end: avisar aqui evita a recusa só depois do envio.
+        Object.entries(TAMANHOS_MAXIMOS).forEach(([campo, maximo]) => {
+          const valor = cliente[campo];
+          if (typeof valor === 'string' && valor.length > maximo) {
+            const rotulo = CAMPOS_OBRIGATORIOS[campo] || 'Cidade';
+            erro(campo, TIPOS_ERRO.FORA_PADRAO, `${rotulo} tem ${valor.length} caracteres. O máximo é ${maximo}.`);
           }
         });
 
