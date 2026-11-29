@@ -3,8 +3,8 @@ package com.cti.provedor.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -12,6 +12,10 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Cadastro manual de cliente. Exige os mesmos campos da planilha (ClienteImportacaoDTO), para que um
+ * cliente digitado na tela nunca fique com menos dados do que um importado. Só cidade e UF são opcionais.
+ */
 @Getter
 @Setter
 public class ClienteDTO {
@@ -26,19 +30,23 @@ public class ClienteDTO {
     private String nome;
 
     @NotBlank(message = "O e-mail é obrigatório")
-    @Email(message = "O e-mail não é válido")
+    @Pattern(regexp = Regras.EMAIL, message = Regras.MENSAGEM_EMAIL)
     private String email;
 
+    @NotBlank(message = "O segmento é obrigatório")
     @Pattern(regexp = "Indústria|Comércio|Serviços|Saúde|Educação|Tecnologia",
             message = "O segmento deve ser Indústria, Comércio, Serviços, Saúde, Educação ou Tecnologia")
     private String segmento;
 
+    @NotBlank(message = "O nível do cliente é obrigatório")
     @Pattern(regexp = "[ABC]", message = "O nível deve ser A, B ou C")
     private String nivel;
 
+    @NotNull(message = "O faturamento anual é obrigatório")
     @Positive(message = "O faturamento anual deve ser maior que zero")
     private BigDecimal faturamentoAnual;
 
+    @NotNull(message = "A data de contratação é obrigatória")
     @PastOrPresent(message = "A data de contratação não pode estar no futuro")
     private LocalDate dataContratacao;
 
@@ -50,5 +58,6 @@ public class ClienteDTO {
             message = "A UF deve ser a sigla de um estado brasileiro (ex.: SP)")
     private String uf;
 
+    @NotNull(message = "O consultor responsável é obrigatório")
     private Long consultorId;
 }
