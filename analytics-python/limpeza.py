@@ -24,14 +24,6 @@ SEGMENTOS = {                                                                   
     "edu": "Educação", "educacao": "Educação",                                      # Educação
     "tec": "Tecnologia", "ti": "Tecnologia", "tecnologia": "Tecnologia",            # Tecnologia
 }                                                                                   # fecha o bloco
-SERVICOS = {                                                                        # dicionário: nome simplificado -> nome oficial do serviço
-    "internet dedicada": "Internet Dedicada",                                       # Internet Dedicada
-    "link empresarial": "Link Empresarial",                                         # Link Empresarial
-    "firewall": "Firewall",                                                         # Firewall
-    "backup": "Backup",                                                             # Backup
-    "mpls": "MPLS",                                                                 # MPLS
-    "cloud": "Cloud",                                                               # Cloud
-}                                                                                   # fecha o bloco
 NIVEIS = {"A", "B", "C"}                                                            # níveis aceitos
 PARTICULAS = {"de", "da", "do", "das", "dos", "e"}                                  # palavras que ficam em minúsculo no nome
 
@@ -81,7 +73,8 @@ def padronizar_segmento(texto: str | None) -> tuple[str | None, bool]:          
     return titulo(texto), False                                                     # não: devolve em formato Título, marcado como desconhecido
 
 
-def padronizar_servicos(texto) -> list[str]:                                        # padronizar_servicos: texto "A; B" (ou lista) vira lista de nomes oficiais
+def padronizar_servicos(texto) -> list[str]:                                        # padronizar_servicos: texto "A; B" (ou lista) vira lista, sem renomear
+    """Separa por ";" e limpa os espaços. O nome fica exatamente como o Java gravou (sem "nome oficial" nem Título)."""
     if _vazio(texto):                                                               # sem texto
         return []                                                                   # lista vazia
     partes = texto if isinstance(texto, list) else str(texto).split(";")            # lista já pronta ou texto separado por ;
@@ -90,7 +83,7 @@ def padronizar_servicos(texto) -> list[str]:                                    
         parte = limpar_texto(parte)                                                 # limpa o pedaço
         if not parte:                                                               # vazio: pula
             continue                                                                # continue = vai para o próximo pedaço
-        nome = SERVICOS.get(_simples(parte)) or titulo(parte)                       # nome oficial, ou formato Título se não estiver no dicionário
+        nome = parte                                                                # mantém o nome do Java: renomear criaria um serviço que não existe na tabela servicos
         if nome not in vistos:                                                      # se ainda não está na lista
             vistos.append(nome)                                                     # acrescenta
     return vistos                                                                   # devolve a lista
@@ -168,7 +161,7 @@ def tratar(bruto: pd.DataFrame) -> ResultadoTransformacao:                      
     desconhecidos_idx = {i for i, (v, (_, ok)) in zip(df.index, zip(df["segmento_original"], padrao)) if v is not None and not ok}  # linhas cujo segmento não foi reconhecido
 
     df["codigo_cliente"] = _aplicar(df["codigo_cliente"], lambda x: x.upper() if x else x)  # código em maiúsculas
-    df["consultor"] = _aplicar(df["consultor"], titulo)                             # consultor em formato Título
+    # consultor: só os espaços (acima). Sem titulo(): o nome fica igual ao da tabela consultores, gravado pelo Java.
     df["nivel_cliente"] = _aplicar(df["nivel_cliente"], lambda x: x.upper() if x else x)  # nível em maiúsculas
     df["uf"] = _aplicar(df["uf"], lambda x: x.upper() if x and len(x) == 2 and x.isalpha() else None)  # UF em maiúsculas (ou None se inválida)
     df["servicos"] = _aplicar(df["servicos_contratados"], padronizar_servicos)      # serviços viram lista
@@ -188,8 +181,8 @@ def tratar(bruto: pd.DataFrame) -> ResultadoTransformacao:                      
             motivos[i].append(f"segmento: '{row['segmento_original']}' não reconhecido")  # anota o motivo
         if not _vazio(row["nivel_cliente"]) and row["nivel_cliente"] not in NIVEIS:  # nível fora de A, B, C?
             motivos[i].append(f"nivel_cliente: '{row['nivel_cliente']}' fora de A/B/C")  # anota o motivo
-        if not _vazio(row["faturamento_anual"]) and row["faturamento_anual"] < 0:   # faturamento negativo?
-            motivos[i].append("faturamento_anual: negativo")                        # anota o motivo
+        if not _vazio(row["faturamento_anual"]) and row["faturamento_anual"] <= 0:  # faturamento zero ou negativo?
+            motivos[i].append("faturamento_anual: deve ser maior que zero")      # anota o motivo
     duplicado = df["codigo_cliente"].notna() & df["codigo_cliente"].duplicated(keep="first")  # código repetido (mantém o primeiro)
     for i in df.index[duplicado]:                                                   # para cada repetido
         motivos[i].append("codigo_cliente: duplicado")                              # anota o motivo
