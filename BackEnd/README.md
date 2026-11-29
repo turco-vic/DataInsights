@@ -131,7 +131,9 @@ As entradas chegam em DTOs com Bean Validation; os controllers usam `@Valid` no 
 | `ClienteImportacaoDTO` | Uma linha da planilha, com as regras: código `CTI` + 3 dígitos ou mais, e-mail válido, segmento da lista, nível `A`/`B`/`C`, faturamento positivo, ao menos um serviço, data não futura, UF válida |
 | `ImportacaoRespostaDTOs` (`Resumo`, `Detalhe`), `ImportacaoResultadoDTO`, `InconsistenciaDTO` | Respostas da importação |
 | `DashboardDTO`, `EstatisticaRespostaDTO`, `ResumoDTOs` | Dashboards e listas com totais |
-| `ClienteDTO`, `ContratoDTO`, `ServicoDTO`, `ConsultorDTO`, `InsightDTO`, `TelemetriaDTO`, `UsuarioDTO` | Cadastros |
+| `ClienteDTO` | Cadastro manual de cliente: os mesmos obrigatórios da planilha (segmento, nível, faturamento, data e consultor); só cidade e UF são opcionais |
+| `Regras` | Regex única do e-mail do cliente, igual à do front (`PADRAO_EMAIL`): `contato@empresa` é recusado |
+| `ContratoDTO`, `ServicoDTO`, `ConsultorDTO`, `InsightDTO`, `TelemetriaDTO`, `UsuarioDTO` | Cadastros |
 | `ErroDTO` | Formato único dos erros |
 
 A lista de clientes da planilha **não** é validada com `@Valid`: a padronização (`IND.` → `Indústria`, `sp` → `SP`) precisa acontecer antes das anotações. `ClienteValidacaoService` padroniza e depois chama o `Validator` item por item.
@@ -201,14 +203,13 @@ Acesso: **Público** (sem token), **Logado** (qualquer papel com token válido),
 | `PUT` | `/api/me/senha` | Logado | Troca a senha | `204` |
 | `GET` | `/api/dashboard` | Logado | Indicadores da carteira | `200` |
 | `GET` | `/api/estatisticas?loteId=` | Logado | Estatísticas do Python (sem `loteId`: a planilha mais recente) | `200` |
-| `POST` | `/api/importacoes` | Editor | Importa a planilha | `201` |
+| `POST` | `/api/importacoes` | Editor | Importa a planilha. É a única entrada de planilha: grava histórico e chama o Python (o antigo `POST /api/clientes/importar`, sem histórico, foi removido) | `201` |
 | `GET` | `/api/importacoes` | Logado | Histórico | `200` |
 | `GET` | `/api/importacoes/{id}` | Logado | Detalhe com as linhas | `200` |
 | `GET` | `/api/importacoes/{id}/csv` | Logado | Dataset limpo em CSV | `200` |
 | `POST` | `/api/importacoes/{id}/etl` | Editor | Envia a planilha de novo ao Python | `200` |
 | `DELETE` | `/api/importacoes/{id}` | Editor | Apaga do histórico (os clientes ficam) | `204` |
 | `POST` | `/api/clientes/validar` | Editor | Padroniza e valida uma lista, sem gravar | `200` |
-| `POST` | `/api/clientes/importar` | Editor | Importa uma lista sem registrar histórico | `200` |
 | `GET` | `/api/clientes?busca=&segmento=&nivel=&uf=&consultorId=` | Logado | Lista com filtros | `200` |
 | `GET` | `/api/clientes/{id}` | Logado | Um cliente | `200` |
 | `POST` / `PUT` / `DELETE` | `/api/clientes`, `/api/clientes/{id}` | Editor | Cria, altera e exclui (com contratos, insights e telemetria do cliente) | `201` / `200` / `204` |
@@ -261,7 +262,7 @@ Erros de campo trazem `campos` (`{"email": "..."}`) em vez de `inconsistencias`.
 | `403` | Cadastro público fechado | `ProibidoException` |
 | `404` | Registro não encontrado ou rota inexistente | `RecursoNaoEncontradoException` |
 | `405` / `415` | Método não permitido ou corpo que não é JSON | erros padrão do Spring |
-| `409` | E-mail ou código já cadastrado, consultor ou serviço em uso, último administrador | `ConflitoException` |
+| `409` | E-mail ou código já cadastrado, contrato repetido (mesmo cliente e serviço), consultor ou serviço em uso, último administrador | `ConflitoException` |
 | `409` | Violação de integridade no banco | `DataIntegrityViolationException` |
 | `500` | Erro inesperado (`"Erro interno no servidor. Tente novamente mais tarde."`) | `Exception` |
 
