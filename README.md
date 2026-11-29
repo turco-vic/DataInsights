@@ -11,7 +11,7 @@ Aplicação web B2B para validar e analisar a planilha de clientes da CTI. A pes
 |---|---|
 | Aplicação (front-end, Vercel) | https://datainsightssenai.vercel.app |
 | API (back-end, Azure App Service) | https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net/api/health |
-| Serviço de dados (Python) | URL_PYTHON_PENDENTE/saude |
+| Serviço de dados (Python, Azure App Service) | https://datainsights-etl-enzo-aggjbjftgahkdvfe.italynorth-01.azurewebsites.net/saude (documentação em `/docs` e `/redoc`) |
 
 > `GET /api/health` é público e responde `{"status":"ok"}` quando a API está no ar.
 
@@ -25,7 +25,7 @@ DataInsights/
 ├── BackEnd/                  # API Spring Boot (Maven), publicada no Azure App Service
 ├── analytics-python/         # serviço de ETL e estatística (FastAPI)
 ├── docs/                     # planilhas de teste (.xlsx)
-└── .github/workflows/        # build e deploy do back-end no Azure (GitHub Actions)
+└── .github/workflows/        # build e deploy do back-end e do Python no Azure (GitHub Actions)
 ```
 
 | Pasta | Papel |
@@ -75,7 +75,7 @@ DataInsights/
 | Back-end | Java 21, Spring Boot 4.1.1 (Web, Security, Data JPA, Validation, Mail), JJWT 0.12.6, driver PostgreSQL |
 | Ciência de dados | Python, FastAPI, Uvicorn, pandas, SciPy, SQLAlchemy, psycopg |
 | Banco de dados | Azure Database for PostgreSQL (SSL obrigatório) |
-| Hospedagem | Vercel (front-end), Azure App Service (back-end); Python ainda sem deploy |
+| Hospedagem | Vercel (front-end), Azure App Service (back-end e Python) |
 
 ## Arquitetura
 
@@ -322,8 +322,10 @@ Rotas que não são públicas exigem o cabeçalho `Authorization: Bearer <token>
 | Serviço | Como |
 |---|---|
 | Front-end | Vercel, projeto com raiz em `FrontEnd/`. `FrontEnd/vercel.json` reescreve todas as rotas para `/index.html` (links diretos e F5) |
-| Back-end | GitHub Actions (`.github/workflows/main_datainsights-api-enzo.yml`): a cada push na `main`, roda `./mvnw clean package -DskipTests` em `BackEnd/` e publica o `.jar` no App Service `datainsights-api-enzo` |
-| Python | Ainda não publicado |
+| Back-end | GitHub Actions (`.github/workflows/main_datainsights-api-enzo.yml`): a cada push na `main` que mexa em `BackEnd/**` ou no workflow (ou disparo manual), roda `./mvnw clean package -DskipTests` em `BackEnd/` e publica o `.jar` no App Service `datainsights-api-enzo` |
+| Python | GitHub Actions (`.github/workflows/main_datainsights-etl-enzo.yml`): a cada push na `main` que mexa em `analytics-python/**` ou no workflow (ou disparo manual), confere as dependências, empacota só `analytics-python/` e publica no App Service `datainsights-etl-enzo`, que instala o `requirements.txt` e sobe o `uvicorn`. Detalhes no [README do Python](analytics-python/README.md#deploy) |
+
+Cada workflow só roda quando a pasta dele muda: alterar o Python não reinicia o back-end, e vice-versa.
 
 ## Documentação
 
