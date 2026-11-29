@@ -84,10 +84,10 @@ function barCor(i, quantidade) {
     <div class="mb-6 flex flex-wrap items-end justify-between gap-6">
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-navy sm:text-3xl">Dashboard</h1>
-        <p v-if="painel?.ultimaImportacao" class="mt-1.5 text-sm text-navy/60">
-          Carteira atual · última planilha: {{ painel.ultimaImportacao.nomeArquivo }} em {{ dataHora(painel.ultimaImportacao.enviadaEm) }}
+        <p v-if="painel" class="mt-1.5 text-sm font-semibold text-navy">Todos os clientes do banco</p>
+        <p v-if="painel?.ultimaImportacao" class="mt-0.5 text-sm text-navy/60">
+          Planilhas importadas e cadastros manuais somados · última planilha: {{ painel.ultimaImportacao.nomeArquivo }} em {{ dataHora(painel.ultimaImportacao.enviadaEm) }}
         </p>
-        <p v-else-if="painel" class="mt-1.5 text-sm text-navy/60">Carteira atual, com todos os clientes cadastrados.</p>
       </div>
     </div>
 
