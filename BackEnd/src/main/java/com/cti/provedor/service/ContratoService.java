@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cti.provedor.dto.ContratoDTO;
+import com.cti.provedor.exception.ConflitoException;
 import com.cti.provedor.exception.RecursoNaoEncontradoException;
 import com.cti.provedor.exception.RegraNegocioException;
 import com.cti.provedor.model.Contrato;
@@ -62,6 +63,13 @@ public class ContratoService {
     private void preencher(Contrato contrato, ContratoDTO dto) {
         if (dto.getDataFim() != null && dto.getDataFim().isBefore(dto.getDataInicio())) {
             throw new RegraNegocioException("Data de fim não pode ser anterior à data de início");
+        }
+        // Um cliente tem no máximo um contrato por serviço (mesma regra da importação).
+        boolean duplicado = contrato.getId() == null
+                ? repository.existsByClienteIdAndServicoId(dto.getClienteId(), dto.getServicoId())
+                : repository.existsByClienteIdAndServicoIdAndIdNot(dto.getClienteId(), dto.getServicoId(), contrato.getId());
+        if (duplicado) {
+            throw new ConflitoException("Este cliente já tem um contrato desse serviço");
         }
         contrato.setCliente(clienteService.buscarPorId(dto.getClienteId()));
         contrato.setServico(servicoService.buscarPorId(dto.getServicoId()));
