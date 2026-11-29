@@ -302,4 +302,6 @@ A API sobe em http://localhost:8080. Para conferir: `curl http://localhost:8080/
 
 ## Deploy
 
-`.github/workflows/main_datainsights-api-enzo.yml`: a cada push na `main` (ou disparo manual), o GitHub Actions configura o Java 21, roda `./mvnw clean package -DskipTests` em `BackEnd/` e publica o `.jar` no Azure App Service `datainsights-api-enzo` (slot `Production`). As variáveis da tabela de configuração são cadastradas no App Service.
+`.github/workflows/main_datainsights-api-enzo.yml`: a cada push na `main` que mexa em `BackEnd/**` ou no próprio workflow (ou disparo manual), o GitHub Actions configura o Java 21, roda `./mvnw clean package -DskipTests` em `BackEnd/` e publica o `.jar` no Azure App Service `datainsights-api-enzo` (slot `Production`). As variáveis da tabela de configuração são cadastradas no App Service.
+
+O serviço Python fica em outro App Service, `datainsights-etl-enzo` (https://datainsights-etl-enzo-aggjbjftgahkdvfe.italynorth-01.azurewebsites.net/saude), com workflow próprio que só roda quando `analytics-python/` muda. Para o back-end chamá-lo em produção, cadastre aqui `ETL_ATIVO=true`, `ETL_URL=https://datainsights-etl-enzo-aggjbjftgahkdvfe.italynorth-01.azurewebsites.net/etl` e `ETL_KEY` (igual ao `ETL_API_KEY` do Python).

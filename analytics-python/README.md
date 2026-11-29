@@ -4,12 +4,12 @@ Serviço em **Python** que faz o ETL e a análise estatística de cada planilha 
 
 | | Endereço |
 |---|---|
-| Serviço em produção | URL_PYTHON_PENDENTE/saude |
-| Documentação da API (Swagger) | URL_PYTHON_PENDENTE/docs |
-| Documentação da API (ReDoc) | URL_PYTHON_PENDENTE/redoc |
+| Serviço em produção (Azure App Service) | https://datainsights-etl-enzo-aggjbjftgahkdvfe.italynorth-01.azurewebsites.net/saude |
+| Documentação da API (Swagger) | https://datainsights-etl-enzo-aggjbjftgahkdvfe.italynorth-01.azurewebsites.net/docs |
+| Documentação da API (ReDoc) | https://datainsights-etl-enzo-aggjbjftgahkdvfe.italynorth-01.azurewebsites.net/redoc |
 | Local | http://localhost:8000/saude, http://localhost:8000/docs, http://localhost:8000/redoc |
 
-> Em produção o envio ao Python está desligado no back-end (`ETL_ATIVO=false`) até este serviço ser publicado.
+> O back-end só chama este serviço com `ETL_ATIVO=true` e `ETL_URL` apontando para o `/etl` dele (veja [Deploy](#deploy)).
 
 ## Tecnologias
 
@@ -268,3 +268,21 @@ uvicorn api:app --port 8000         # http://localhost:8000/docs
 | Conexão | `python testar_conexao.py` | `Conectou!` e `Planilhas no banco: N`; se as tabelas não existem, pede para rodar o back-end antes |
 | Cálculo sem gravar | `POST /testar` no Swagger com `amostras/clientes.json` | 2 clientes; segmentos `IND.` → `Indústria` e `Comercio` → `Comércio`; consultor `carlos lima` → `Carlos Lima`; no `resumo`: média e mediana `1135000.0`, desvio padrão `1011162.7`, mínimo `420000.0`, máximo `1850000.0`, amplitude `1430000.0` |
 | Integrado | Python ligado, back-end com `ETL_ATIVO=true`, enviar uma planilha pelo site | Na tela Análise, a etapa passa de "Aguardando o Python" para "Processado" e os gráficos aparecem |
+
+## Deploy
+
+O serviço roda no Azure App Service `datainsights-etl-enzo` (Linux, Python 3.12), publicado pelo GitHub Actions em `.github/workflows/main_datainsights-etl-enzo.yml`.
+
+| Etapa | O que acontece |
+|---|---|
+| Disparo | Push na `main` que mexa em `analytics-python/**` ou no próprio workflow, ou disparo manual (`workflow_dispatch`) |
+| Conferência | No runner, `pip install -r requirements.txt` e `python -c "import api"`; se falhar, nada é publicado |
+| Pacote | Zip só com o conteúdo de `analytics-python/` (sem `.env`, `.venv` e `__pycache__`) |
+| Publicação | `azure/webapps-deploy` com o publish profile do App Service |
+| No servidor | Com `SCM_DO_BUILD_DURING_DEPLOYMENT=true`, o App Service instala o `requirements.txt`; o comando de inicialização é `python -m uvicorn api:app --host 0.0.0.0 --port 8000` |
+
+| Onde | Configuração |
+|---|---|
+| App Service do Python | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE` e `ETL_API_KEY` (a tabela de [Configuração](#configuração)) |
+| App Service do back-end | `ETL_ATIVO=true`, `ETL_URL=https://datainsights-etl-enzo-aggjbjftgahkdvfe.italynorth-01.azurewebsites.net/etl` e `ETL_KEY` igual ao `ETL_API_KEY` |
+| Firewall do PostgreSQL | Liberar o acesso do App Service do Python |

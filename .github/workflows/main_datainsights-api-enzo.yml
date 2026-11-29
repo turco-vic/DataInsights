@@ -3,10 +3,14 @@
 
 name: Build and deploy JAR app to Azure Web App - datainsights-api-enzo
 
+# Só roda quando o back-end (ou este arquivo) muda na main, ou pelo botão "Run workflow".
 on:
   push:
     branches:
       - 'main'
+    paths:
+      - 'BackEnd/**'
+      - '.github/workflows/main_datainsights-api-enzo.yml'
   workflow_dispatch:
 
 jobs:
