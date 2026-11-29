@@ -62,11 +62,11 @@ async function criarConta() {
           <div class="grid gap-4 sm:grid-cols-2">
             <label class="flex flex-col gap-2">
               <span class="text-[13px] font-semibold text-navy">Nome completo</span>
-              <input v-model="nome" type="text" required placeholder="Ana Ribeiro" :class="campo" />
+              <input v-model="nome" type="text" required maxlength="150" placeholder="Ana Ribeiro" :class="campo" />
             </label>
             <label class="flex flex-col gap-2">
               <span class="text-[13px] font-semibold text-navy">Empresa</span>
-              <input v-model="empresa" type="text" placeholder="Nome da empresa" :class="campo" />
+              <input v-model="empresa" type="text" maxlength="150" placeholder="Nome da empresa" :class="campo" />
             </label>
           </div>
           <label class="flex flex-col gap-2">
