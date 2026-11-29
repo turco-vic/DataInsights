@@ -308,7 +308,7 @@ class ApiIntegrationTests {
         String codigo = novoCodigo();
         String cliente = """
                 {"codigo": "%s", "nome": "Empresa X", "email": "%s", "segmento": "Tecnologia",
-                 "nivel": "A", "faturamentoAnual": 1000, "uf": "SP", "consultorId": %d}"""
+                 "nivel": "A", "faturamentoAnual": 1000, "dataContratacao": "2025-01-10", "uf": "SP", "consultorId": %d}"""
                 .formatted(codigo, unico() + "@x.com", consultorId);
         Integer clienteId = criar("/api/clientes", cliente);
         mvc.perform(json(auth(post("/api/clientes")), cliente)).andExpect(status().isConflict());
@@ -325,6 +325,15 @@ class ApiIntegrationTests {
         Integer contratoId = criar("/api/contratos", """
                 {"clienteId": %d, "servicoId": %d, "dataInicio": "2026-01-01", "valor": 500}"""
                 .formatted(clienteId, servicoId));
+        // O mesmo serviço duas vezes para o cliente: 409, na criação e na edição de outro contrato.
+        mvc.perform(json(auth(post("/api/contratos")), """
+                {"clienteId": %d, "servicoId": %d, "dataInicio": "2026-02-01"}""".formatted(clienteId, servicoId)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensagem").value("Este cliente já tem um contrato desse serviço"));
+        mvc.perform(json(auth(put("/api/contratos/" + contratoId)), """
+                {"clienteId": %d, "servicoId": %d, "dataInicio": "2026-01-01", "valor": 600}"""
+                .formatted(clienteId, servicoId)))
+                .andExpect(status().isOk());
         mvc.perform(auth(get("/api/contratos/" + contratoId)))
                 .andExpect(jsonPath("$.ativo").value(true))
                 .andExpect(jsonPath("$.servico.id").value(servicoId));
@@ -468,14 +477,46 @@ class ApiIntegrationTests {
     }
 
     @Test
-    void importacaoAntigaContinuaFuncionando() throws Exception {
+    void importacaoSemHistoricoFoiRemovida() throws Exception {
+        // A única entrada de planilha é POST /api/importacoes (histórico + ETL).
+        String codigo = novoCodigo();
         mvc.perform(json(auth(post("/api/clientes/importar")), """
                 [{"codigoCliente": "%s", "nomeCliente": "Importada", "email": "%s", "consultor": "Diego",
                   "segmento": "Saúde", "nivelCliente": "B", "faturamentoAnual": 10,
                   "servicosContratados": ["Backup"], "dataContratacao": "2025-05-01", "uf": "RJ"}]"""
-                .formatted(novoCodigo(), unico() + "@imp.com")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.criados").value(1));
+                .formatted(codigo, unico() + "@imp.com")))
+                .andExpect(status().is4xxClientError());
+        mvc.perform(auth(get("/api/clientes?busca=" + codigo))).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void cadastroManualExigeOsMesmosCamposDaPlanilha() throws Exception {
+        Integer consultorId = criar("/api/consultores", "{\"nome\": \"Consultor %s\"}".formatted(unico()));
+
+        mvc.perform(json(auth(post("/api/clientes")), """
+                {"codigo": "%s", "nome": "Sem dados", "email": "%s"}""".formatted(novoCodigo(), unico() + "@x.com")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.segmento").value("O segmento é obrigatório"))
+                .andExpect(jsonPath("$.campos.nivel").value("O nível do cliente é obrigatório"))
+                .andExpect(jsonPath("$.campos.faturamentoAnual").value("O faturamento anual é obrigatório"))
+                .andExpect(jsonPath("$.campos.dataContratacao").value("A data de contratação é obrigatória"))
+                .andExpect(jsonPath("$.campos.consultorId").value("O consultor responsável é obrigatório"));
+
+        String completo = """
+                {"codigo": "%s", "nome": "Completa", "email": "%s", "segmento": "Saúde", "nivel": "B",
+                 "faturamentoAnual": 500, "dataContratacao": "2025-03-01", "consultorId": %d}""";
+        criar("/api/clientes", completo.formatted(novoCodigo(), unico() + "@x.com", consultorId));
+
+        // Mesma regex de e-mail do front: sem ponto no domínio é recusado (no cadastro e na planilha).
+        mvc.perform(json(auth(post("/api/clientes")), completo.formatted(novoCodigo(), "contato@clinicabemestar", consultorId)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.email", containsString("não é válido")));
+        mvc.perform(json(auth(post("/api/clientes/validar")), """
+                [{"codigoCliente": "%s", "nomeCliente": "Clínica", "email": "contato@clinicabemestar",
+                  "consultor": "Carla Mendes", "segmento": "Saúde", "nivelCliente": "C", "faturamentoAnual": 420000,
+                  "servicosContratados": ["Link Empresarial"], "dataContratacao": "2025-03-14"}]""".formatted(novoCodigo())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.inconsistencias[0].campo").value("email"));
     }
 
     @Test
