@@ -72,12 +72,11 @@ As colunas chegam em `snake_case`. Nomes em `camelCase` (como em `amostras/clien
 | Regra | Função | Antes → depois |
 |---|---|---|
 | Espaços nas pontas e duplicados; vazio vira `None` | `limpar_texto()` | `"  Metalúrgica   Horizonte "` → `"Metalúrgica Horizonte"` |
-| Consultor em formato de nome próprio | `titulo()` | `"ANA SOUZA"` → `"Ana Souza"`, `"carlos lima"` → `"Carlos Lima"` |
-| Preposições ficam minúsculas (`de`, `da`, `do`, `das`, `dos`, `e`), exceto na primeira palavra | `PARTICULAS` em `titulo()` | `"MARIA DA SILVA"` → `"Maria da Silva"` |
+| Consultor: só a limpeza de espaços, sem mexer em maiúsculas. O Java já padronizou o nome antes de enviar, e ele precisa ficar igual ao da tabela `consultores` | `limpar_texto()` | `"João McDonald"` → `"João McDonald"` |
 | Código e nível em maiúsculas | `tratar()` | `"cti001"` → `"CTI001"`, `"a"` → `"A"` |
 | UF em maiúsculas; o que não tiver 2 letras vira vazio | `tratar()` | `"sp"` → `"SP"`, `"São Paulo"` → `None` |
 
-`nome_cliente` e `cidade` só passam pela limpeza de espaços.
+`nome_cliente`, `consultor` e `cidade` só passam pela limpeza de espaços. `titulo()` (com `PARTICULAS`) só é usada no segmento que não está no dicionário, e essa linha é descartada.
 
 ### Sinônimos de segmento
 
@@ -96,13 +95,12 @@ Segmento fora do dicionário vira formato título e a linha é descartada.
 
 ### Serviços
 
-`padronizar_servicos()` separa por `;` (ou aceita uma lista), limpa cada item, troca pelo nome oficial do dicionário `SERVICOS` (`Internet Dedicada`, `Link Empresarial`, `Firewall`, `Backup`, `MPLS`, `Cloud`) ou formato título, e remove repetidos:
+`padronizar_servicos()` separa por `;` (ou aceita uma lista), limpa os espaços de cada item e remove repetidos. **Não renomeia:** o nome fica exatamente como o Java gravou na tabela `servicos`, para a Análise não mostrar um serviço que não existe no banco.
 
 | Antes | Depois |
 |---|---|
-| `"internet dedicada; FIREWALL;firewall"` | `["Internet Dedicada", "Firewall"]` |
-| `"mpls;backup"` | `["MPLS", "Backup"]` |
-| `"suporte remoto"` | `["Suporte Remoto"]` |
+| `"Internet Dedicada; Firewall;Firewall"` | `["Internet Dedicada", "Firewall"]` |
+| `"internet dedicada;MPLS"` | `["internet dedicada", "MPLS"]` |
 
 ### Valores · `parse_numero()`
 
@@ -136,7 +134,7 @@ O back-end já validou; esta é uma proteção extra. Uma linha é descartada qu
 | Coluna obrigatória vazia ou que não converteu (as 8 primeiras: código, nome, consultor, segmento, nível, faturamento, serviços, data) | `"<coluna>: vazio ou inválido"` |
 | Segmento fora do dicionário | `"segmento: '<valor>' não reconhecido"` |
 | Nível fora de A, B e C | `"nivel_cliente: '<valor>' fora de A/B/C"` |
-| Faturamento negativo | `"faturamento_anual: negativo"` |
+| Faturamento zero ou negativo (mesma regra do `@Positive` do Java) | `"faturamento_anual: deve ser maior que zero"` |
 | Código repetido (fica o primeiro) | `"codigo_cliente: duplicado"` |
 
 As descartadas não entram no cálculo. A quantidade aparece em `qualidade.avisos` e na mensagem final do lote.
@@ -266,7 +264,8 @@ uvicorn api:app --port 8000         # http://localhost:8000/docs
 | Teste | Como | Esperado |
 |---|---|---|
 | Conexão | `python testar_conexao.py` | `Conectou!` e `Planilhas no banco: N`; se as tabelas não existem, pede para rodar o back-end antes |
-| Cálculo sem gravar | `POST /testar` no Swagger com `amostras/clientes.json` | 2 clientes; segmentos `IND.` → `Indústria` e `Comercio` → `Comércio`; consultor `carlos lima` → `Carlos Lima`; no `resumo`: média e mediana `1135000.0`, desvio padrão `1011162.7`, mínimo `420000.0`, máximo `1850000.0`, amplitude `1430000.0` |
+| Cálculo sem gravar | `POST /testar` no Swagger com `amostras/clientes.json` | 2 clientes; segmentos `IND.` → `Indústria` e `Comercio` → `Comércio`; consultor sem mudança de maiúsculas (quem padroniza o nome é o Java); no `resumo`: média e mediana `1135000.0`, desvio padrão `1011162.7`, mínimo `420000.0`, máximo `1850000.0`, amplitude `1430000.0` |
+| Automatizado (sem banco) | `python -m unittest discover -s tests -v` | 6 testes OK: `docs/planilha_demo_valida.xlsx` e `docs/planilha_teste_valida.xlsx` passam inteiras, nomes de consultor e serviço não mudam, faturamento `0` é recusado |
 | Integrado | Python ligado, back-end com `ETL_ATIVO=true`, enviar uma planilha pelo site | Na tela Análise, a etapa passa de "Aguardando o Python" para "Processado" e os gráficos aparecem |
 
 ## Deploy
