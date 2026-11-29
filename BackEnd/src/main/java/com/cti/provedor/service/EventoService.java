@@ -19,6 +19,8 @@ public class EventoService {
     public static final String CADASTRO = "cadastro";
     public static final String IMPORTACAO = "importacao";
     public static final String IMPORTACAO_RECUSADA = "importacao_recusada";
+    /** Gravado pelo front (POST /api/telemetrias) quando uma planilha é validada no navegador. */
+    public static final String PLANILHA_VALIDADA = "planilha_validada";
     public static final String CLIENTE_EXCLUIDO = "cliente_excluido";
     public static final String USUARIO_CRIADO = "usuario_criado";
     public static final String USUARIO_EXCLUIDO = "usuario_excluido";
