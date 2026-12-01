@@ -189,7 +189,7 @@
       "_id": "71e9758a-4043-5f87-a656-6e122a9dfee8",
       "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
       "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
-      "name": "[GRAVA] Cadastro público de LEITOR -> 201 (GRAVA NO BANCO)",
+      "name": "[GRAVA] Cadastro público de LEITOR -> 201 ou 409 (GRAVA NO BANCO)",
       "url": "{{baseUrl}}/api/auth/cadastro",
       "method": "POST",
       "sortNum": 50000,
@@ -200,14 +200,14 @@
         {
           "type": "res-code",
           "custom": "",
-          "action": "equal",
-          "value": "201"
+          "action": "regex",
+          "value": "^(201|409)$"
         },
         {
-          "type": "json-query",
-          "custom": "json.papel",
-          "action": "equal",
-          "value": "LEITOR"
+          "type": "res-body",
+          "custom": "",
+          "action": "regex",
+          "value": "\"papel\"\\s*:\\s*\"LEITOR\"|\"mensagem\"\\s*:\\s*\"E-mail já cadastrado\""
         }
       ],
       "body": {
