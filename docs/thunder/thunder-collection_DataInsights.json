@@ -1,0 +1,776 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "DataInsights",
+  "collectionId": "7d758774-744b-5717-8056-cec5278dc8e9",
+  "dateExported": "2026-11-29T12:00:00.000Z",
+  "version": "1.2",
+  "folders": [
+    {
+      "_id": "0f651d23-c72a-50e2-b28a-9d2704395c7f",
+      "name": "1. Saúde",
+      "containerId": "",
+      "created": "2026-11-29T12:00:00.000Z",
+      "sortNum": 10000
+    },
+    {
+      "_id": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "2. Autenticação",
+      "containerId": "",
+      "created": "2026-11-29T12:00:00.000Z",
+      "sortNum": 20000
+    },
+    {
+      "_id": "e59b009d-4414-573e-8722-26ae12760ad4",
+      "name": "3. Validação (400)",
+      "containerId": "",
+      "created": "2026-11-29T12:00:00.000Z",
+      "sortNum": 30000
+    },
+    {
+      "_id": "eb48d5c8-74fa-5abe-88d9-7759a86d753c",
+      "name": "4. Regras de negócio",
+      "containerId": "",
+      "created": "2026-11-29T12:00:00.000Z",
+      "sortNum": 40000
+    }
+  ],
+  "requests": [
+    {
+      "_id": "6fc8f1f9-c952-5dbb-a109-cd63019782d9",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "0f651d23-c72a-50e2-b28a-9d2704395c7f",
+      "name": "Health (público)",
+      "url": "{{baseUrl}}/api/health",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.status",
+          "action": "equal",
+          "value": "ok"
+        }
+      ]
+    },
+    {
+      "_id": "40b8b6d2-789d-5f8c-ba92-982fb2769b78",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "[GRAVA log] Login ADMIN (salva {{token}})",
+      "url": "{{baseUrl}}/api/usuarios/login",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{token}}"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.tipo",
+          "action": "equal",
+          "value": "USUARIO"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\",\n  \"manterConectado\": false\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "0a1c8e31-ee22-509b-8546-2ae9699fa4ed",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "[GRAVA log] Login com senha errada -> 401",
+      "url": "{{baseUrl}}/api/usuarios/login",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "E-mail ou senha invalidos"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"senha-errada-de-proposito\",\n  \"manterConectado\": false\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "6a010634-6b87-558b-80c6-c49c4d1053e9",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "Rota protegida sem token -> 401",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "Sessão inválida ou expirada. Entre novamente."
+        }
+      ]
+    },
+    {
+      "_id": "f8c1a850-27b4-5b48-9606-a3805e272de1",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "Token adulterado -> 401",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "Sessão inválida ou expirada. Entre novamente."
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}adulterado"
+      }
+    },
+    {
+      "_id": "71e9758a-4043-5f87-a656-6e122a9dfee8",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "[GRAVA] Cadastro público de LEITOR -> 201 (GRAVA NO BANCO)",
+      "url": "{{baseUrl}}/api/auth/cadastro",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.papel",
+          "action": "equal",
+          "value": "LEITOR"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nome\": \"Leitor Demo\",\n  \"email\": \"{{emailLeitor}}\",\n  \"senha\": \"{{senhaLeitor}}\",\n  \"empresa\": \"CTI\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "4ce07272-c181-570e-a807-4d8afa782ab9",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "[GRAVA log] Login LEITOR (salva {{tokenLeitor}})",
+      "url": "{{baseUrl}}/api/usuarios/login",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{tokenLeitor}}"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.papel",
+          "action": "equal",
+          "value": "LEITOR"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"{{emailLeitor}}\",\n  \"senha\": \"{{senhaLeitor}}\",\n  \"manterConectado\": false\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "8d3d1f4b-44e1-5d63-81f1-1043ff1a8b4d",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "LEITOR em rota só de ADMIN -> 403",
+      "url": "{{baseUrl}}/api/usuarios",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "Seu papel não permite esta operação."
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenLeitor}}"
+      }
+    },
+    {
+      "_id": "3b0b6d1b-6c12-5791-8949-1b971183b9a0",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "5a40d0b1-bfc8-5408-8cc3-6785398e6405",
+      "name": "[GRAVA] LEITOR gerando insights -> 403",
+      "url": "{{baseUrl}}/api/insights/gerar",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "Seu papel não permite esta operação."
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{tokenLeitor}}"
+      }
+    },
+    {
+      "_id": "2b58b481-a9ca-5afc-a09a-51f594ab494d",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "e59b009d-4414-573e-8722-26ae12760ad4",
+      "name": "E-mail sem ponto no domínio -> 400",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "Dados inválidos"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.email",
+          "action": "equal",
+          "value": "O e-mail não é válido (ex.: contato@empresa.com.br)"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI001\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@clinicabemestar\",\n  \"segmento\": \"Indústria\",\n  \"nivel\": \"A\",\n  \"faturamentoAnual\": 1000000,\n  \"dataContratacao\": \"2025-01-15\",\n  \"cidade\": \"Campinas\",\n  \"uf\": \"SP\",\n  \"consultorId\": 1\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "6a4875e4-f14f-504f-ad6f-3d338cffadb0",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "e59b009d-4414-573e-8722-26ae12760ad4",
+      "name": "UF vazia -> 400",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.uf",
+          "action": "equal",
+          "value": "A UF deve ser a sigla de um estado brasileiro (ex.: SP)"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI001\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@metalurgicahorizonte.com.br\",\n  \"segmento\": \"Indústria\",\n  \"nivel\": \"A\",\n  \"faturamentoAnual\": 1000000,\n  \"dataContratacao\": \"2025-01-15\",\n  \"cidade\": \"Campinas\",\n  \"uf\": \"\",\n  \"consultorId\": 1\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "dd56bc04-8856-5b13-8525-5f01ab9b396a",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "e59b009d-4414-573e-8722-26ae12760ad4",
+      "name": "Faturamento 0 -> 400",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.faturamentoAnual",
+          "action": "equal",
+          "value": "O faturamento anual deve ser maior que zero"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI001\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@metalurgicahorizonte.com.br\",\n  \"segmento\": \"Indústria\",\n  \"nivel\": \"A\",\n  \"faturamentoAnual\": 0,\n  \"dataContratacao\": \"2025-01-15\",\n  \"cidade\": \"Campinas\",\n  \"uf\": \"SP\",\n  \"consultorId\": 1\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "f72e1fe1-62e1-562c-a189-9dce68d13c71",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "e59b009d-4414-573e-8722-26ae12760ad4",
+      "name": "Faturamento negativo -> 400",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.faturamentoAnual",
+          "action": "equal",
+          "value": "O faturamento anual deve ser maior que zero"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI001\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@metalurgicahorizonte.com.br\",\n  \"segmento\": \"Indústria\",\n  \"nivel\": \"A\",\n  \"faturamentoAnual\": -1170000,\n  \"dataContratacao\": \"2025-01-15\",\n  \"cidade\": \"Campinas\",\n  \"uf\": \"SP\",\n  \"consultorId\": 1\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "2d90cba5-811e-5905-bbd1-212d9a9d1e5a",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "e59b009d-4414-573e-8722-26ae12760ad4",
+      "name": "Obrigatórios faltando -> 400",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.segmento",
+          "action": "equal",
+          "value": "O segmento é obrigatório"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.nivel",
+          "action": "equal",
+          "value": "O nível do cliente é obrigatório"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.faturamentoAnual",
+          "action": "equal",
+          "value": "O faturamento anual é obrigatório"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.dataContratacao",
+          "action": "equal",
+          "value": "A data de contratação é obrigatória"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.consultorId",
+          "action": "equal",
+          "value": "O consultor responsável é obrigatório"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI001\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@metalurgicahorizonte.com.br\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "d7265262-1c7e-5063-8993-f85d08635f80",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "e59b009d-4414-573e-8722-26ae12760ad4",
+      "name": "Código fora do padrão -> 400",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.campos.codigo",
+          "action": "equal",
+          "value": "O código do cliente deve seguir o padrão CTI001"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI-014\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@metalurgicahorizonte.com.br\",\n  \"segmento\": \"Indústria\",\n  \"nivel\": \"A\",\n  \"faturamentoAnual\": 1000000,\n  \"dataContratacao\": \"2025-01-15\",\n  \"cidade\": \"Campinas\",\n  \"uf\": \"SP\",\n  \"consultorId\": 1\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "04801dc5-1a20-5ed0-ad1b-7f5905c79d59",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "eb48d5c8-74fa-5abe-88d9-7759a86d753c",
+      "name": "Busca CTI001 (salva {{clienteId}})",
+      "url": "{{baseUrl}}/api/clientes?busca=CTI001",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.[0].id",
+          "action": "setto",
+          "value": "{{clienteId}}"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.[0].codigo",
+          "action": "equal",
+          "value": "CTI001"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "bcb66c13-bd1e-500d-893e-65fbfc0173c0",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "eb48d5c8-74fa-5abe-88d9-7759a86d753c",
+      "name": "Contratos do CTI001 (salva {{servicoId}})",
+      "url": "{{baseUrl}}/api/contratos?clienteId={{clienteId}}",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.[0].servico.id",
+          "action": "setto",
+          "value": "{{servicoId}}"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "10465616-d36d-5bac-9840-d1dcf9c11b09",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "eb48d5c8-74fa-5abe-88d9-7759a86d753c",
+      "name": "[GRAVA] Contrato duplicado (CTI001 + serviço que ele já tem) -> 409",
+      "url": "{{baseUrl}}/api/contratos",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "Este cliente já tem um contrato desse serviço"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"clienteId\": {{clienteId}},\n  \"servicoId\": {{servicoId}},\n  \"dataInicio\": \"2025-01-15\"\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "21ff17fc-93de-5d5b-80e2-e7f31f028e2d",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "eb48d5c8-74fa-5abe-88d9-7759a86d753c",
+      "name": "[GRAVA] Código de cliente já cadastrado (CTI001) -> 409",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "Código de cliente já cadastrado"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI001\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@metalurgicahorizonte.com.br\",\n  \"segmento\": \"Indústria\",\n  \"nivel\": \"A\",\n  \"faturamentoAnual\": 1000000,\n  \"dataContratacao\": \"2025-01-15\",\n  \"cidade\": \"Campinas\",\n  \"uf\": \"SP\",\n  \"consultorId\": 1\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "d2f32ce1-ff5a-53cb-9400-7bae041b4955",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "eb48d5c8-74fa-5abe-88d9-7759a86d753c",
+      "name": "[GRAVA] E-mail de cliente já existente (código novo) -> 409",
+      "url": "{{baseUrl}}/api/clientes",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "equal",
+          "value": "E-mail já pertence a outro cliente"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"codigo\": \"CTI900\",\n  \"nome\": \"Cliente Demo Thunder\",\n  \"email\": \"contato@metalurgicahorizonte.com.br\",\n  \"segmento\": \"Indústria\",\n  \"nivel\": \"A\",\n  \"faturamentoAnual\": 1000000,\n  \"dataContratacao\": \"2025-01-15\",\n  \"cidade\": \"Campinas\",\n  \"uf\": \"SP\",\n  \"consultorId\": 1\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "d5d45b48-944b-5ead-a742-d194be41dcba",
+      "colId": "7d758774-744b-5717-8056-cec5278dc8e9",
+      "containerId": "eb48d5c8-74fa-5abe-88d9-7759a86d753c",
+      "name": "[GRAVA log] Importação com inconsistências -> 400 com a lista",
+      "url": "{{baseUrl}}/api/importacoes",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-11-29T12:00:00.000Z",
+      "modified": "2026-11-29T12:00:00.000Z",
+      "headers": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.mensagem",
+          "action": "contains",
+          "value": "Nada foi importado"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.inconsistencias[0].linha",
+          "action": "equal",
+          "value": "2"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.inconsistencias[0].campo",
+          "action": "equal",
+          "value": "email"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nomeArquivo\": \"thunder-inconsistente.xlsx\",\n  \"totalLinhas\": 2,\n  \"erros\": [],\n  \"clientes\": [\n    {\n      \"linha\": 2,\n      \"codigoCliente\": \"CTI001\",\n      \"nomeCliente\": \"Metalúrgica Horizonte\",\n      \"email\": \"contato@clinicabemestar\",\n      \"consultor\": \"Ana Souza\",\n      \"segmento\": \"Indústria\",\n      \"nivelCliente\": \"D\",\n      \"faturamentoAnual\": 0,\n      \"servicosContratados\": [\n        \"Internet Dedicada\"\n      ],\n      \"dataContratacao\": \"2025-01-15\",\n      \"cidade\": \"Campinas\",\n      \"uf\": \"SP\"\n    },\n    {\n      \"linha\": 3,\n      \"codigoCliente\": \"CTI001\",\n      \"nomeCliente\": \"\",\n      \"email\": \"contato@metalurgicahorizonte.com.br\",\n      \"consultor\": \"Ana Souza\",\n      \"segmento\": \"Indústria\",\n      \"nivelCliente\": \"A\",\n      \"faturamentoAnual\": 4850000,\n      \"servicosContratados\": [\n        \"Firewall\"\n      ],\n      \"dataContratacao\": \"2024-02-12\",\n      \"cidade\": \"Campinas\",\n      \"uf\": \"XX\"\n    }\n  ]\n}",
+        "form": []
+      },
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    }
+  ],
+  "ref": "DataInsights"
+}

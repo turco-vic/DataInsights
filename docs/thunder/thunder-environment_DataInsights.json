@@ -1,0 +1,45 @@
+{
+  "clientName": "Thunder Client",
+  "environmentName": "DataInsights",
+  "dateExported": "2026-11-29T12:00:00.000Z",
+  "version": "1.1",
+  "folder": "",
+  "variables": [
+    {
+      "name": "baseUrl",
+      "value": "https://datainsights-api-enzo-c7hefdgjg7bdg3e5.italynorth-01.azurewebsites.net"
+    },
+    {
+      "name": "email",
+      "value": ""
+    },
+    {
+      "name": "senha",
+      "value": ""
+    },
+    {
+      "name": "token",
+      "value": ""
+    },
+    {
+      "name": "emailLeitor",
+      "value": ""
+    },
+    {
+      "name": "senhaLeitor",
+      "value": ""
+    },
+    {
+      "name": "tokenLeitor",
+      "value": ""
+    },
+    {
+      "name": "clienteId",
+      "value": ""
+    },
+    {
+      "name": "servicoId",
+      "value": ""
+    }
+  ]
+}
