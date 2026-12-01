@@ -27,7 +27,7 @@ Rode na ordem das pastas. Os logins salvam `{{token}}` e `{{tokenLeitor}}`, e a 
 1. **Saúde**: `GET /api/health`.
 2. **Autenticação**:
    - login ADMIN, senha errada, sem token e token adulterado;
-   - cadastro do LEITOR, **uma vez só**: na segunda vez dá `409 "E-mail já cadastrado"`;
+   - cadastro do LEITOR: dá `201` na primeira vez e `409 "E-mail já cadastrado"` nas seguintes, e o teste aceita os dois;
    - login LEITOR e os dois 403.
 3. **Validação**: seis 400 em `POST /api/clientes`.
 4. **Regras de negócio**:
