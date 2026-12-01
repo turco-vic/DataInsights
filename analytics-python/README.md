@@ -73,25 +73,24 @@ As colunas chegam em `snake_case`. Nomes em `camelCase` (como em `amostras/clien
 |---|---|---|
 | Espaços nas pontas e duplicados; vazio vira `None` | `limpar_texto()` | `"  Metalúrgica   Horizonte "` → `"Metalúrgica Horizonte"` |
 | Consultor: só a limpeza de espaços, sem mexer em maiúsculas. O Java já padronizou o nome antes de enviar, e ele precisa ficar igual ao da tabela `consultores` | `limpar_texto()` | `"João McDonald"` → `"João McDonald"` |
-| Código e nível em maiúsculas | `tratar()` | `"cti001"` → `"CTI001"`, `"a"` → `"A"` |
-| UF em maiúsculas; o que não tiver 2 letras vira vazio | `tratar()` | `"sp"` → `"SP"`, `"São Paulo"` → `None` |
+| Código, nível e UF em maiúsculas; e-mail em minúsculas (como o Java) | `tratar()` | `"sp"` → `"SP"`, `"Contato@X.com"` → `"contato@x.com"` |
 
-`nome_cliente`, `consultor` e `cidade` só passam pela limpeza de espaços. `titulo()` (com `PARTICULAS`) só é usada no segmento que não está no dicionário, e essa linha é descartada.
+`nome_cliente`, `consultor` e `cidade` só passam pela limpeza de espaços.
 
 ### Sinônimos de segmento
 
-A chave é o texto sem acento, minúsculo e sem pontuação (`_simples()`), procurada no dicionário `SEGMENTOS`:
+O mesmo dicionário do Java (`ClienteValidacaoService.SEGMENTOS`). A chave é o texto sem acento, em maiúsculas e sem pontos (`_chave_segmento()`):
 
 | Antes | Depois |
 |---|---|
-| `IND.`, `industria`, `Industrial` | `Indústria` |
+| `IND.`, `industria`, `INDÚSTRIA` | `Indústria` |
 | `COM`, `Comercio` | `Comércio` |
-| `serv`, `Servico`, `SERVIÇOS` | `Serviços` |
+| `Servico`, `SERVIÇOS` | `Serviços` |
 | `saude` | `Saúde` |
-| `edu`, `Educacao` | `Educação` |
-| `tec`, `TI`, `tecnologia` | `Tecnologia` |
+| `Educacao` | `Educação` |
+| `tecnologia` | `Tecnologia` |
 
-Segmento fora do dicionário vira formato título e a linha é descartada.
+Segmento fora do dicionário (`TI`, `Agronegócio`...) fica como veio e a linha é recusada, igual ao Java.
 
 ### Serviços
 
@@ -125,19 +124,26 @@ Quando há ponto e vírgula juntos, o último símbolo é o decimal.
 | `"15/01/2025"` | `2025-01-15` |
 | `"31/02/2025"` (não existe) | `None` |
 
-### Regras de descarte
+### Regras de validação
 
-O back-end já validou; esta é uma proteção extra. Uma linha é descartada quando:
+São as mesmas regras do Java (`ClienteImportacaoDTO`, `Regras` e `ClienteValidacaoService`) e do front (`uploadStore.js`), com os mesmos textos. O back-end já validou; aqui elas valem também para quem chama a API direto pelo `/docs`. Cada problema vira um item `{linha, codigoCliente, campo, erro}`, como o `InconsistenciaDTO` do Java:
 
-| Motivo | Mensagem gravada |
-|---|---|
-| Coluna obrigatória vazia ou que não converteu (as 8 primeiras: código, nome, consultor, segmento, nível, faturamento, serviços, data) | `"<coluna>: vazio ou inválido"` |
-| Segmento fora do dicionário | `"segmento: '<valor>' não reconhecido"` |
-| Nível fora de A, B e C | `"nivel_cliente: '<valor>' fora de A/B/C"` |
-| Faturamento zero ou negativo (mesma regra do `@Positive` do Java) | `"faturamento_anual: deve ser maior que zero"` |
-| Código repetido (fica o primeiro) | `"codigo_cliente: duplicado"` |
+| Coluna | Regra | Mensagem |
+|---|---|---|
+| obrigatórias (código, nome, consultor, segmento, nível, faturamento, serviços, data) | não podem vir vazias | `"O código do cliente é obrigatório"`, `"Informe pelo menos um serviço contratado"`... |
+| `codigo_cliente` | `CTI` + 3 ou mais números, até 20 caracteres | `"O código do cliente deve seguir o padrão CTI001"` |
+| `email` | `^[^\s@]+@[^\s@]+\.[^\s@]{2,}$` (sem espaço, ponto no domínio) | `"O e-mail não é válido (ex.: contato@empresa.com.br)"` |
+| `nome_cliente`, `consultor`, `cidade` | até 150, 120 e 100 caracteres | `"O nome do cliente deve ter no máximo 150 caracteres"`... |
+| `segmento` | um dos 6 oficiais, depois do dicionário | `"O segmento deve ser Indústria, Comércio, Serviços, Saúde, Educação ou Tecnologia"` |
+| `nivel_cliente` | A, B ou C | `"O nível deve ser A, B ou C"` |
+| `faturamento_anual` | número maior que zero | `"O faturamento anual deve ser maior que zero"` ou `'Faturamento "abc" não é um número.'` |
+| `data_contratacao` | data que existe e não está no futuro | `'Data "31/02/2026" inválida. Use DD/MM/AAAA.'` ou `"A data de contratação não pode estar no futuro"` |
+| `uf` | vazia é permitida; se vier, sigla de um estado | `"A UF deve ser a sigla de um estado brasileiro (ex.: SP)"` |
+| lote | código e e-mail não se repetem (sem diferenciar maiúsculas) | `"O código CTI035 já aparece na linha 36"`, `"O e-mail x@y.com já aparece na linha 20"` |
 
-As descartadas não entram no cálculo. A quantidade aparece em `qualidade.avisos` e na mensagem final do lote.
+**E-mail no `/etl`:** o Java não envia a coluna `email` no `POST /etl` (`PythonEtlService.linhas`). Por isso o e-mail só é conferido quando vem nas linhas; no `POST /testar` ele é obrigatório (`tratar(..., exigir_email=True)`).
+
+No `/etl`, as linhas recusadas não entram no cálculo e a quantidade aparece em `qualidade.avisos` e na mensagem final do lote (comportamento de antes). No `/testar`, qualquer recusa devolve `422` com todas as inconsistências e nada é calculado, como o Java faz com a planilha.
 
 ## Estatísticas · `analise.py`
 
@@ -185,7 +191,7 @@ As tabelas são criadas pelo back-end (rode o Spring uma vez antes). O Python **
 |---|---|---|
 | `GET` | `/saude` | Verifica se o serviço está no ar |
 | `POST` | `/etl` | Processa e grava um lote enviado pelo back-end |
-| `POST` | `/testar` | Limpa e calcula uma lista de linhas, **sem acessar o banco** |
+| `POST` | `/testar` | Valida, limpa e calcula uma lista de linhas, **sem acessar o banco** (tudo ou nada) |
 
 ### `GET /saude`
 
@@ -225,12 +231,24 @@ Resposta `200`: `{"status": "ok"}`.
 
 ### `POST /testar`
 
-**Corpo:** uma lista de linhas, em `snake_case` ou `camelCase` (o conteúdo de `amostras/clientes.json` serve).
+**Corpo:** uma lista de linhas, em `snake_case` ou `camelCase` (o conteúdo de `amostras/clientes.json` serve). O `email` é obrigatório. No `/docs`, o menu **Examples** traz um corpo válido e um inválido.
 
 | Código | Situação |
 |---|---|
-| `200` | JSON de indicadores (mesmo formato gravado em `estatistica_lote.resultado`) |
-| `422` | Lista vazia (`"Envie pelo menos um cliente."`) ou nenhuma linha válida depois da limpeza |
+| `200` | Todas as linhas válidas: JSON de indicadores (mesmo formato gravado em `estatistica_lote.resultado`) |
+| `422` | Lista vazia (`"Envie pelo menos um cliente."`) ou alguma linha recusada. Tudo ou nada, como o Java: nada é calculado e a resposta lista todas as inconsistências |
+
+```json
+{
+  "detail": {
+    "mensagem": "A planilha tem 2 inconsistência(s). Nada foi calculado: corrija todas e envie novamente.",
+    "inconsistencias": [
+      { "linha": 3, "codigoCliente": "CTI-002", "campo": "codigo_cliente", "erro": "O código do cliente deve seguir o padrão CTI001" },
+      { "linha": 7, "codigoCliente": "CTI006", "campo": "uf", "erro": "A UF deve ser a sigla de um estado brasileiro (ex.: SP)" }
+    ]
+  }
+}
+```
 
 ## Configuração
 
@@ -265,7 +283,7 @@ uvicorn api:app --port 8000         # http://localhost:8000/docs
 |---|---|---|
 | Conexão | `python testar_conexao.py` | `Conectou!` e `Planilhas no banco: N`; se as tabelas não existem, pede para rodar o back-end antes |
 | Cálculo sem gravar | `POST /testar` no Swagger com `amostras/clientes.json` | 2 clientes; segmentos `IND.` → `Indústria` e `Comercio` → `Comércio`; consultor sem mudança de maiúsculas (quem padroniza o nome é o Java); no `resumo`: média e mediana `1135000.0`, desvio padrão `1011162.7`, mínimo `420000.0`, máximo `1850000.0`, amplitude `1430000.0` |
-| Automatizado (sem banco) | `python -m unittest discover -s tests -v` | 6 testes OK: `docs/planilha_demo_valida.xlsx` e `docs/planilha_teste_valida.xlsx` passam inteiras, nomes de consultor e serviço não mudam, faturamento `0` é recusado |
+| Automatizado (sem banco) | `pip install -r requirements-dev.txt` e `python -m pytest -v` | As planilhas `docs/planilha_demo_valida.xlsx`, `planilha_demo_insights.xlsx` e `planilha_teste_valida.xlsx` passam inteiras (também no formato que o Java manda ao `/etl`, sem e-mail); `planilha_teste_validacao.xlsx` recusa as mesmas 16 linhas que o Java e o front; cada regra com a mensagem do Java; exemplos do `/docs` |
 | Integrado | Python ligado, back-end com `ETL_ATIVO=true`, enviar uma planilha pelo site | Na tela Análise, a etapa passa de "Aguardando o Python" para "Processado" e os gráficos aparecem |
 
 ## Deploy
