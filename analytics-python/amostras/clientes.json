@@ -2,6 +2,7 @@
   {
     "codigoCliente": "CTI001",
     "nomeCliente": "Metalúrgica Horizonte",
+    "email": "contato@metalurgicahorizonte.com.br",
     "consultor": "Ana Souza",
     "segmento": "IND.",
     "nivelCliente": "A",
@@ -14,6 +15,7 @@
   {
     "codigoCliente": "CTI002",
     "nomeCliente": "Mercado Central",
+    "email": "contato@mercadocentral.com.br",
     "consultor": "carlos lima",
     "segmento": "Comercio",
     "nivelCliente": "B",
